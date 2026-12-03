@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>欣莘醫美集團 組織圖</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05060a;--ink:#f2ede2;--mute:#9a9486;--gold:#e6cb8e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden}
+.stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 42%,#1a1710 0%,#07080d 55%,#030308 100%)}
+.wm{position:absolute;inset:16% 24% 12%;background:url('logo.png') center/contain no-repeat;opacity:.06;transition:opacity .6s}
+#ov{position:absolute;inset:0;width:100%;height:100%;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s,filter .9s}
+#ov.back{transform:scale(.9);opacity:0;filter:blur(3px)}
+header{position:fixed;top:0;left:0;padding:18px max(3vw,16px);z-index:5;pointer-events:none}
+h1{font:900 clamp(22px,3vw,38px)/1.05 "Noto Serif TC",serif;margin:0;letter-spacing:.08em;background:linear-gradient(90deg,#f6e2b0,#c9a45c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mute);font-size:13px;margin-top:6px}
+.rot{display:none;color:var(--gold);font-size:13px}
+@media(max-width:600px) and (orientation:portrait){.rot{display:block}}
+#bgl{position:fixed;inset:0;opacity:0;transition:opacity .9s;pointer-events:none}
+#bgl.on{opacity:1}
+#bgl .img{position:absolute;inset:14% 20% 14%;background:url('logo.png') center/contain no-repeat;opacity:.16}
+#bgl .tint{position:absolute;inset:0;background:var(--g);mix-blend-mode:color;opacity:.12}
+#bgl .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(5,6,10,.35),rgba(5,6,10,.8))}
+#det{position:fixed;inset:0;display:flex;flex-direction:column;padding:96px 3vw 96px;opacity:0;pointer-events:none;transition:opacity .7s}
+#det.on{opacity:1;pointer-events:auto}
+.dh{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;padding-inline:1vw}
+.dh h2{font:900 clamp(30px,4.4vw,54px)/1.05 "Noto Serif TC",serif;margin:0;letter-spacing:.1em}
+.dh span{color:var(--mute);font-size:15px}
+.badge{border:1px solid currentColor;border-radius:99px;padding:2px 12px;font-size:13px}
+.dbox{flex:1;position:relative;margin-top:10px}
+.dbox svg{position:absolute;inset:0;width:100%;height:100%}
+nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px;border-radius:99px;background:rgba(20,19,24,.72);backdrop-filter:blur(10px);border:1px solid rgba(230,203,142,.18);z-index:6;max-width:96vw}
+nav:empty{display:none}
+nav button{font:500 14px "Noto Sans TC",sans-serif;color:var(--ink);background:none;border:0;border-radius:99px;min-height:44px;padding:0 11px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--gold);color:#17130a}
+nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+nav .ic{color:var(--gold);font-size:18px}
+#card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);max-height:84vh;overflow:auto;padding:26px 26px 22px;border-radius:22px;background:rgba(14,14,20,.97);border:1px solid var(--c,#e6cb8e);box-shadow:0 0 60px -10px var(--c,#e6cb8e),0 30px 80px rgba(0,0,0,.7);z-index:8;display:none}
+#card.on{display:block}
+#mask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:7;display:none}#mask.on{display:block}
+.ctop{display:flex;gap:20px;align-items:center}
+.photo{flex:none;width:112px;height:140px;border-radius:16px;border:2px solid var(--c);box-shadow:0 0 24px -6px var(--c);overflow:hidden;background:#15161d}
+.photo svg,.photo img{width:100%;height:100%;display:block;object-fit:cover}
+#card b{font:900 32px/1.1 "Noto Serif TC",serif;display:block}
+.nick{color:var(--c);margin-top:2px}
+.ttl{display:inline-block;margin-top:8px;padding:2px 12px;border-radius:99px;border:1px solid var(--c);color:var(--c);font-size:14px}
+#card dl{display:grid;grid-template-columns:5em 1fr;gap:6px 8px;margin:18px 0 0;font-size:15px}
+#card dt{color:var(--mute)}#card dd{margin:0}
+#card h3{font-size:14px;color:var(--c);letter-spacing:.15em;margin:18px 0 6px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+#card ul{margin:0;padding-left:1.2em;font-size:15px;line-height:1.7}
+#card .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer}
+#gate{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1a1710,#05060a 70%)}
+#gate form{width:min(360px,88vw);text-align:center}
+#gate img{width:180px;opacity:.9;margin-bottom:18px}
+#gate p{color:var(--mute);font-size:14px;margin:0 0 16px}
+#gate input{width:100%;font:16px "Noto Sans TC",sans-serif;padding:12px 16px;border-radius:12px;border:1px solid rgba(230,203,142,.4);background:#0e0e14;color:var(--ink);text-align:center;letter-spacing:.2em}
+#gate input:focus{outline:2px solid var(--gold);outline-offset:2px}
+#gate button{margin-top:12px;width:100%;min-height:46px;border:0;border-radius:12px;background:var(--gold);color:#17130a;font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
+#gate button:disabled{opacity:.6;cursor:wait}
+#msg{min-height:22px;margin-top:12px;color:#f0a08c;font-size:14px}
+svg text{font-family:"Noto Sans TC",sans-serif}
+.serif{font-family:"Noto Serif TC",serif;font-weight:900}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s cubic-bezier(.6,0,.2,1) forwards}
+.pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .9s cubic-bezier(.2,.8,.2,1) forwards}
+.flow{stroke-dasharray:4 14;animation:flow 1.6s linear infinite}
+.tw{animation:tw 3s ease-in-out infinite alternate}
+.hit{cursor:pointer}.hit:hover>.ring{stroke-width:3}
+.vac{animation:vac 2.4s ease-in-out infinite alternate}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes flow{to{stroke-dashoffset:-18}}
+@keyframes tw{from{opacity:.15}to{opacity:.9}}
+@keyframes vac{from{opacity:.45}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.draw,.pop,.flow,.tw,.vac{animation:none;opacity:1;stroke-dashoffset:0;transform:none}}
+</style>
+</head>
+<body>
+<div class="stage"><div class="wm"></div><svg id="ov" viewBox="0 -10 1600 1210" preserveAspectRatio="xMidYMid meet" aria-label="欣莘醫美集團組織圖總覽"></svg></div>
+<header><h1>欣莘醫美集團　組織圖</h1><div class="sub">點人物看名片．← → 鍵切換</div><div class="rot">手機請橫放觀看</div></header>
+<div id="bgl"><div class="img"></div><div class="tint"></div><div class="vig"></div></div>
+<div id="det" aria-live="polite"><div class="dh" id="dh"></div><div class="dbox"><svg id="ds" preserveAspectRatio="xMidYMid meet"></svg></div></div>
+<div id="mask"></div><div id="card" role="dialog" aria-modal="true"><button class="x" aria-label="關閉" id="cx">×</button><div id="cb"></div></div>
+<nav id="nav"></nav>
+<div id="gate"><form id="gf"><img src="logo.png" alt="欣莘醫美集團"><p>請輸入存取代碼</p><input id="gc" type="password" autocomplete="off" aria-label="存取代碼"><button id="gb">進入</button><div id="msg" role="alert"></div></form></div>
+<script>
+{
+/* ======== 只要改這一行：貼上 Apps Script 網頁應用程式網址 ======== */
+const API_URL='在這裡貼上 Apps Script 網頁應用程式網址';
+/* ================================================================ */
+
+const GOLD='#e6cb8e',GOLDG='#f6e2b0',HQ='#d9cfb8',NURSE='#efc7b4';
+const DEF=[{c:'#b08a45',g:'#f1d38e'},{c:'#0f5c3b',g:'#41c98b'},{c:'#143a8c',g:'#5c98ff'},{c:'#5e2d6b',g:'#d593e6'}];
+const COLS=['諮詢師','美容師','櫃台','護理師'];
+let P=[],SITES=[],DESC={},PHOTO={},by={},STEPS=[],DEPTS=[],OPS=null,NUR=null,cur=0,CODE='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const ov=$('ov'),det=$('det'),ds=$('ds'),dh=$('dh'),nav=$('nav'),card=$('card'),cb=$('cb'),mask=$('mask'),bgl=$('bgl');
+
+/* ---------- 連線 ---------- */
+async function api(body,tries=3){
+ for(let i=0;i<tries;i++){
+  try{
+   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);
+   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl.signal});
+   clearTimeout(t);return await r.json();
+  }catch(e){if(i===tries-1)throw e;await new Promise(r=>setTimeout(r,900*(i+1)))}
+ }
+}
+async function enter(code){
+ const gb=$('gb'),msg=$('msg');gb.disabled=true;msg.textContent='載入中…';
+ try{
+  const res=await api({code});
+  if(!res.ok){msg.textContent=res.error==='代碼錯誤'?'代碼不正確，請再試一次':'讀取失敗：'+res.error;gb.disabled=false;try{sessionStorage.removeItem('orgcode')}catch(e){}return}
+  CODE=code;try{sessionStorage.setItem('orgcode',code)}catch(e){}
+  prepare(res.data);$('gate').remove();buildNav();overview();go(0);
+  api({code,action:'photos'}).then(r=>{if(r&&r.ok&&Object.keys(r.photos).length){PHOTO=r.photos;if(cur>0)detail(cur)}}).catch(()=>{});
+ }catch(e){msg.textContent='連線失敗，請確認網路後再試一次';gb.disabled=false}
+}
+
+/* ---------- 資料整理 ---------- */
+function prepare(d){
+ P=d.people||[];DESC=d.desc||{};
+ SITES=(d.sites||[]).map((s,i)=>({k:s.k,tag:s.tag,c:s.c||DEF[i%4].c,g:s.g||DEF[i%4].g}));
+ by=Object.fromEntries(P.map(p=>[p.id,p]));
+ const head=dep=>{const ms=P.filter(p=>p.dept===dep&&!p.sites.length);return (ms.find(p=>p.lead)||ms[0]||{}).id||null};
+ OPS=head('營業部');NUR=head('護理部');
+ DEPTS=[...new Set(P.filter(p=>p.dept&&!p.sites.length&&!['核心','營業部','護理部'].includes(p.dept)).map(p=>p.dept))];
+ STEPS=['總覽','核心','總部'].concat(OPS?['營業部']:[],NUR?['護理部']:[],SITES.map(s=>s.k));
+}
+const sortP=a=>a.slice().sort((x,y)=>(y.lead?1:0)-(x.lead?1:0)||x.order-y.order);
+const deptHead=dep=>{const ms=P.filter(p=>p.dept===dep&&!p.sites.length);return ms.find(p=>p.lead)||ms[0]};
+function branch(k){
+ const at=p=>p.sites.includes(k);
+ let top=P.filter(p=>at(p)&&p.group==='店長');
+ if(!top.length){const a=P.find(p=>p.acting===k);if(a)top=[{...a,title:'暫代'+a.title,isActing:1}]}
+ if(!top.length)top=[{id:'',name:'',title:'店長',vac:1,sites:[k]}];
+ const gs=[...new Set(P.filter(p=>at(p)&&p.group&&p.group!=='店長').map(p=>p.group))];
+ const order=COLS.filter(g=>gs.includes(g)).concat(gs.filter(g=>!COLS.includes(g)));
+ const cols=order.map(g=>{const pp=sortP(P.filter(p=>at(p)&&p.group===g));return {label:g,people:pp,ext:pp.length>0&&pp.every(p=>p.dept==='護理部')}});
+ cols.sort((a,b)=>(a.ext?1:0)-(b.ext?1:0));
+ const vac=P.filter(p=>at(p)&&p.vac).length+(top[0].vac?1:0);
+ return {top,cols,count:P.filter(p=>p.sites[0]===k&&!p.vac).length,vac};
+}
+
+/* ---------- 共用圖形 ---------- */
+const CX=800,CY=390,OX=620,OY=620,NX=980,NY=620;
+const pt=(r,a)=>[CX+r*Math.cos(a*Math.PI/180),CY+r*Math.sin(a*Math.PI/180)];
+const curve=(x,y,x0=CX,y0=CY)=>{const dx=x-x0,dy=y-y0,k=.16;return `M${x0} ${y0} Q${(x0+x)/2-dy*k} ${(y0+y)/2+dx*k} ${x} ${y}`};
+const pulse=(d,col,dur,beg,r=4)=>reduce?'':`<circle r="${r}" fill="${col}" filter="url(#gl)" opacity="0"><set attributeName="opacity" to="1" begin="${beg}s"/><animateMotion dur="${dur}s" begin="${beg}s" repeatCount="indefinite" path="${d}"/></circle>`;
+const spin=(x,y,dur,dir=1)=>reduce?'':`<animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="${360*dir} ${x} ${y}" dur="${dur}s" repeatCount="indefinite"/>`;
+const orbit=(x,y,r,cnt,col,dur,vacN=0)=>{let s='';for(let i=0;i<cnt;i++){const a=i/cnt*Math.PI*2;s+=`<circle cx="${x+r*Math.cos(a)}" cy="${y+r*Math.sin(a)}" r="${i<cnt-vacN?3.2:2.6}" fill="${i<cnt-vacN?col:'none'}" stroke="${col}" stroke-width="1"/>`}return `<g>${s}${spin(x,y,dur)}</g>`};
+let AV=0;
+function avatar(cx,cy,r,col,p){
+ const id='av'+(++AV);
+ if(p.vac)return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-dasharray="4 4"/><text x="${cx}" y="${cy+r*.35}" text-anchor="middle" font-size="${r}" fill="${col}">?</text>`;
+ const ph=PHOTO[p.id];
+ const inner=ph?`<image href="${ph}" x="${cx-r}" y="${cy-r}" width="${r*2}" height="${r*2}" preserveAspectRatio="xMidYMid slice"/>`
+  :`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2a2c36"/><circle cx="${cx}" cy="${cy-r*.2}" r="${r*.36}" fill="#8f8a80"/><ellipse cx="${cx}" cy="${cy+r*.78}" rx="${r*.66}" ry="${r*.5}" fill="#8f8a80"/>`;
+ return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><g clip-path="url(#${id})">${inner}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="1.5"/>`;
+}
+const photoBox=(p,col)=>p.vac?`<svg viewBox="0 0 112 140"><rect width="112" height="140" fill="#101117"/><text x="56" y="82" text-anchor="middle" font-size="44" fill="${col}">?</text></svg>`
+ :PHOTO[p.id]?`<img src="${PHOTO[p.id]}" alt="">`
+ :`<svg viewBox="0 0 112 140"><rect width="112" height="140" fill="#22232e"/><circle cx="56" cy="56" r="25" fill="#8f8a80"/><ellipse cx="56" cy="134" rx="44" ry="38" fill="#8f8a80"/></svg>`;
+
+/* ---------- 總覽 ---------- */
+function overview(){
+ let st='';for(let i=0;i<160;i++)st+=`<circle class="tw" cx="${(Math.random()*1600).toFixed(0)}" cy="${(Math.random()*1200).toFixed(0)}" r="${(Math.random()*1.3+.3).toFixed(1)}" fill="#fff" style="animation-delay:${(Math.random()*3).toFixed(1)}s"/>`;
+ let defs=`<filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="gl2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+ <radialGradient id="core"><stop offset="0" stop-color="#fff6dc"/><stop offset=".45" stop-color="${GOLD}"/><stop offset="1" stop-color="#7a5a22"/></radialGradient>`;
+ let lines='',nodes='',pul='';
+ const sOP=STEPS.indexOf('營業部'),sNU=STEPS.indexOf('護理部'),sHQ=STEPS.indexOf('總部');
+ // 總部各部門
+ const n=DEPTS.length;
+ DEPTS.forEach((d,i)=>{const a=n===1?270:(n<=4?215:205)+i*((n<=4?110:130)/(n-1)),[x,y]=pt(262,a),pth=curve(x,y),ms=P.filter(p=>p.dept===d&&!p.sites.length),h=deptHead(d)||{};
+  lines+=`<path d="${pth}" pathLength="1" class="draw" fill="none" stroke="${HQ}" stroke-opacity=".5" stroke-width="1.4" style="animation-delay:${.5+i*.08}s"/>`;
+  pul+=pulse(pth,GOLDG,2.6+i*.15,2+i*.2,2.6);
+  nodes+=`<g class="pop hit" data-go="${sHQ}" style="animation-delay:${1.1+i*.08}s">${orbit(x,y,52,ms.length,HQ,26+i*3,ms.filter(m=>m.vac).length)}
+   <circle class="ring" cx="${x}" cy="${y}" r="42" fill="#100f0c" stroke="${HQ}" stroke-width="1.6"/>
+   <text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${HQ}">${esc(d)}</text>
+   <text x="${x}" y="${y+(y<300?-62:72)}" text-anchor="middle" font-size="15" fill="#f2ede2">${esc(h.vac?'暫待':h.name)}</text></g>`});
+ // 分店
+ const m=SITES.length,HUB=SITES.map((s,i)=>{const t=m===1?.5:i/(m-1);return [455+690*t,840+75*(1-Math.abs(2*t-1))]});
+ const ox=OPS?OX:CX,oy=OPS?OY:CY;
+ SITES.forEach((s,i)=>{const [x,y]=HUB[i],pth=curve(x,y,ox,oy),B=branch(s.k),head=B.top[0];
+  defs+=`<linearGradient id="lg${i}" gradientUnits="userSpaceOnUse" x1="${ox}" y1="${oy}" x2="${x}" y2="${y}"><stop offset="0" stop-color="${GOLD}"/><stop offset="1" stop-color="${s.g}"/></linearGradient>
+  <radialGradient id="rg${i}"><stop offset="0" stop-color="${s.g}" stop-opacity=".55"/><stop offset=".6" stop-color="${s.c}"/><stop offset="1" stop-color="#05060a"/></radialGradient>`;
+  lines+=`<path d="${pth}" fill="none" stroke="url(#lg${i})" stroke-width="10" opacity=".35" filter="url(#gl2)"/><path d="${pth}" pathLength="1" class="draw" fill="none" stroke="url(#lg${i})" stroke-width="3" style="animation-delay:${1.6+i*.35}s"/>`;
+  pul+=pulse(pth,s.g,2.2,3+i*.3,5)+pulse(pth,'#fff',2.2,4.1+i*.3,2.5);
+  if(NUR){const np=curve(x,y,NX,NY);lines+=`<path d="${np}" pathLength="1" class="draw" fill="none" stroke="${NURSE}" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray=".006 .012" style="animation-delay:${2+i*.3}s"/>`;pul+=pulse(np,NURSE,2.8,3.6+i*.3,3)}
+  const tot=B.count+B.vac;
+  nodes+=`<g class="pop hit" data-go="${STEPS.indexOf(s.k)}" style="animation-delay:${2.4+i*.35}s">
+   <circle cx="${x}" cy="${y}" r="96" fill="${s.g}" opacity=".18" filter="url(#gl2)"/>${orbit(x,y,100,Math.max(tot,1),s.g,40-i*6,B.vac)}
+   <circle class="ring" cx="${x}" cy="${y}" r="78" fill="url(#rg${i})" stroke="${s.g}" stroke-width="2"/>
+   <text x="${x}" y="${y+4}" text-anchor="middle" font-size="38" class="serif" fill="#fff" letter-spacing="6">${esc(s.k)}</text>
+   <text x="${x}" y="${y+34}" text-anchor="middle" font-size="15" fill="#f2ede2">${head.isActing?'暫代店長':'店長'}　${head.vac?'暫待':esc(head.name)}</text>
+   <text x="${x}" y="${y+132}" text-anchor="middle" font-size="15" fill="${s.g}">${B.count?B.count+' 人':'籌備中'}${B.vac?`．暫待 ${B.vac}`:''}</text>
+   ${s.tag?`<rect x="${x-64}" y="${y-128}" width="128" height="28" rx="14" fill="none" stroke="${s.g}"/><text x="${x}" y="${y-109}" text-anchor="middle" font-size="14" fill="${s.g}">${esc(s.tag)}</text>`:''}</g>`});
+ // 核心
+ const cores=sortP(P.filter(p=>p.dept==='核心')).slice(0,2),cxs=cores.length===1?[0]:[-54,54];
+ const core=`<g class="pop hit" data-go="1" style="animation-delay:.1s">
+  <circle cx="${CX}" cy="${CY}" r="150" fill="${GOLD}" opacity=".16" filter="url(#gl2)"/>
+  <circle cx="${CX}" cy="${CY}" r="132" fill="none" stroke="${GOLD}" stroke-opacity=".35" stroke-dasharray="2 8">${spin(CX,CY,60)}</circle>
+  <circle cx="${CX}" cy="${CY}" r="118" fill="#0c0b08" stroke="${GOLD}" stroke-width="1.5"/>
+  ${cores.map((p,i)=>{const x=CX+cxs[i],same=p.name===p.title;return `<circle cx="${x}" cy="${CY}" r="48" fill="url(#core)" filter="url(#gl)"/>
+   <text x="${x}" y="${CY+(same?9:2)}" text-anchor="middle" font-size="${same?26:22}" class="serif" fill="#1a1308">${esc(p.name)}</text>
+   ${same?'':`<text x="${x}" y="${CY+24}" text-anchor="middle" font-size="14" fill="#3a2a10">${esc(p.title)}</text>`}`}).join('')}</g>`;
+ // 營業部
+ if(OPS){const op=by[OPS],oP=`M${CX} ${CY} L${OX} ${OY}`;
+  lines+=`<path d="${oP}" fill="none" stroke="${GOLD}" stroke-width="12" opacity=".3" filter="url(#gl2)"/><path d="${oP}" pathLength="1" class="draw" fill="none" stroke="${GOLD}" stroke-width="3.5" style="animation-delay:.9s"/>`;
+  pul+=pulse(oP,GOLDG,1.4,2,4.5);
+  nodes+=`<g class="pop hit" data-go="${sOP}" style="animation-delay:1.4s"><circle cx="${OX}" cy="${OY}" r="80" fill="${GOLD}" opacity=".16" filter="url(#gl2)"/>
+   <g>${SITES.map((s,i)=>{const a=i/m*Math.PI*2;return `<circle cx="${OX+74*Math.cos(a)}" cy="${OY+74*Math.sin(a)}" r="6" fill="${s.g}" filter="url(#gl)"/>`}).join('')}${spin(OX,OY,14)}</g>
+   <circle class="ring" cx="${OX}" cy="${OY}" r="60" fill="#14110a" stroke="${GOLD}" stroke-width="2"/>
+   <text x="${OX}" y="${OY-4}" text-anchor="middle" font-size="22" class="serif" fill="${GOLDG}" letter-spacing="3">營業部</text>
+   <text x="${OX}" y="${OY+22}" text-anchor="middle" font-size="15" fill="#f2ede2">${esc(op.name)}${op.nick?'．'+esc(op.nick):''}</text>
+   <text x="${OX-90}" y="${OY+5}" text-anchor="end" font-size="14" fill="${GOLD}">掌管各店</text></g>`}
+ // 護理部
+ if(NUR){const nu=by[NUR],nP=`M${CX} ${CY} L${NX} ${NY}`;
+  lines+=`<path d="${nP}" fill="none" stroke="${NURSE}" stroke-width="10" opacity=".25" filter="url(#gl2)"/><path d="${nP}" pathLength="1" class="draw" fill="none" stroke="${NURSE}" stroke-width="3" style="animation-delay:1s"/>`;
+  pul+=pulse(nP,'#fff',1.6,2.3,3.5);
+  nodes+=`<g class="pop hit" data-go="${sNU}" style="animation-delay:1.6s"><circle cx="${NX}" cy="${NY}" r="76" fill="${NURSE}" opacity=".13" filter="url(#gl2)"/>
+   <g>${SITES.map((s,i)=>{const a=i/m*Math.PI*2+1;return `<circle cx="${NX+70*Math.cos(a)}" cy="${NY+70*Math.sin(a)}" r="5" fill="${s.g}" filter="url(#gl)"/>`}).join('')}${spin(NX,NY,16,-1)}</g>
+   <circle class="ring" cx="${NX}" cy="${NY}" r="56" fill="#140f0d" stroke="${NURSE}" stroke-width="2"/>
+   <text x="${NX}" y="${NY-4}" text-anchor="middle" font-size="22" class="serif" fill="${NURSE}" letter-spacing="3">護理部</text>
+   <text x="${NX}" y="${NY+22}" text-anchor="middle" font-size="15" fill="#f2ede2">${esc(nu.name)}</text>
+   <text x="${NX+86}" y="${NY+5}" font-size="14" fill="${NURSE}">各店護理師</text></g>`}
+ ov.innerHTML=`<defs>${defs}</defs>${st}${lines}${pul}${nodes}${core}`;
+}
+
+/* ---------- 各站明細 ---------- */
+function pill(p,x,y,w,h,s,i,big){
+ const v=p.vac,nm=v?'暫待':p.name,sub=(p.name===p.title?'':(p.title||''))+(p.nick?'．'+p.nick:''),r=big?27:20,tx=p.hdr?x+w/2:x+(w+r*2+8)/2;
+ return `<g class="pop hit" data-id="${esc(p.id||'')}" style="animation-delay:${.15+i*.04}s">
+  ${big?`<rect x="${x-8}" y="${y-8}" width="${w+16}" height="${h+16}" rx="${(h+16)/2}" fill="${s.g}" opacity=".22" filter="url(#dg2)"/>`:''}
+  <rect class="ring${v?' vac':''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${v?'rgba(255,255,255,.02)':big||p.lead?s.c:'#0d0e14'}" stroke="${s.g}" stroke-width="${big?2:1.4}" ${v?'stroke-dasharray="6 6"':''}/>
+  ${p.hdr?'':avatar(x+r+10,y+h/2,r,s.g,p)}
+  <text x="${tx}" y="${y+h*.5}" text-anchor="middle" font-size="${big?24:19}" font-weight="700" ${big?'class="serif"':''} fill="${v?s.g:'#fff'}">${esc(nm)}</text>
+  <text x="${tx}" y="${y+h*.5+19}" text-anchor="middle" font-size="12.5" fill="${v?s.g:big||p.lead?'#fff3d6':'#b9b2a3'}">${esc(sub)}</text></g>`}
+
+function detail(step){
+ const name=STEPS[step];let top,cols,s,extra='';
+ if(name==='核心'){s={c:'#6b5226',g:GOLD};top=sortP(P.filter(p=>p.dept==='核心'));
+  cols=[OPS&&['營業部',by[OPS]],NUR&&['護理部',by[NUR]]].filter(Boolean).concat(DEPTS.map(d=>[d,deptHead(d)])).filter(c=>c[1]).map(([l,p])=>({label:l,people:[p]}));}
+ else if(name==='總部'){s={c:'#4d4637',g:HQ};top=[{name:'總部',title:DEPTS.length+' 個部門',hdr:1}];
+  cols=DEPTS.map(d=>({label:d,people:sortP(P.filter(p=>p.dept===d&&!p.sites.length))}));}
+ else if(name==='營業部'){s={c:'#6b5226',g:GOLD};top=[by[OPS]];extra=`<span class="badge" style="color:${GOLD}">掌管${esc(SITES.map(x=>x.k).join('．'))}</span>`;
+  cols=SITES.map(x=>({label:x.k+'店',s:x,people:branch(x.k).top}));}
+ else if(name==='護理部'){s={c:'#6e4a3c',g:NURSE};top=[by[NUR]];extra=`<span class="badge" style="color:${NURSE}">直屬管理各店護理師</span>`;
+  const nu=P.filter(p=>p.dept==='護理部'&&p.id!==NUR);
+  cols=SITES.map(x=>({label:x.k+'護理師',s:x,people:sortP(nu.filter(p=>p.sites[0]===x.k))})).filter(c=>c.people.length)
+   .concat([...new Set(nu.filter(p=>!p.sites.length).map(p=>p.group||p.title))].map(g=>({label:g,people:sortP(nu.filter(p=>!p.sites.length&&(p.group||p.title)===g))})));}
+ else{s=SITES.find(x=>x.k===name);const B=branch(name);top=B.top;cols=B.cols.filter(c=>c.people.length);if(s.tag)extra=`<span class="badge" style="color:${s.g}">${esc(s.tag)}</span>`;}
+ if(!cols.length)cols=[{label:'',people:[]}];
+ const all=top.filter(t=>!t.hdr).concat(cols.flatMap(c=>c.people)),vN=all.filter(p=>p.vac).length;
+ dh.innerHTML=`<h2 style="color:${s.g};text-shadow:0 0 28px ${s.g}">${esc(name)}</h2><span>共 ${all.length} 個職位${vN?`．暫待 ${vN} 位`:''}</span>${extra}`;
+ const W=Math.max(1200,cols.length*150+80),cw=(W-80)/cols.length,pw=Math.min(196,cw-16),ph=58,rows=Math.max(1,...cols.map(c=>c.people.length));
+ const H=300+rows*74,tw=250,th=72,tx0=(W-(top.length*tw+(top.length-1)*40))/2,BUS=180,cxs=cols.map((c,i)=>40+cw*(i+.5));
+ ds.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let L='',N='',k=0;const ln=d=>`<path d="${d}" fill="none" stroke="${s.g}" stroke-opacity=".25" stroke-width="1.5"/><path class="flow" d="${d}" fill="none" stroke="${s.g}" stroke-width="2" filter="url(#dg)"/>`;
+ top.forEach((t,i)=>{const x=tx0+i*(tw+40);L+=ln(`M${x+tw/2} ${20+th} V${BUS}`);N+=pill(t,x,20,tw,th,s,k++,1)});
+ const xs=cxs.filter((x,i)=>!cols[i].ext).concat(top.map((t,i)=>tx0+i*(tw+40)+tw/2));L+=ln(`M${Math.min(...xs)} ${BUS} H${Math.max(...xs)}`);
+ cols.forEach((c,i)=>{const x=cxs[i],cs=c.s||s;
+  if(c.ext)N+=`<rect x="${x-62}" y="194" width="124" height="24" rx="12" fill="#05060a" stroke="${NURSE}" stroke-dasharray="3 3"/><text x="${x}" y="211" text-anchor="middle" font-size="13" fill="${NURSE}">護理部直屬</text>`;else L+=ln(`M${x} ${BUS} V222`);
+  N+=`<text x="${x}" y="242" text-anchor="middle" font-size="15" font-weight="700" fill="${cs.g}" letter-spacing="2">${esc(c.label)}</text>`;
+  if(c.people.length>1)L+=`<path d="M${x} 252 V${262+(c.people.length-1)*74}" stroke="${s.g}" stroke-opacity=".2" stroke-width="1.2"/>`;
+  c.people.forEach((p,j)=>{N+=pill(p,x-pw/2,262+j*74,pw,ph,cs,k++)})});
+ ds.innerHTML=`<defs><filter id="dg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="dg2"><feGaussianBlur stdDeviation="10"/></filter></defs>${L}${N}`;
+ card.style.setProperty('--c',s.g);
+}
+
+/* ---------- 名片 ---------- */
+function closeCard(){card.classList.remove('on');mask.classList.remove('on')}
+function openCard(p){
+ const b=by[p.boss],d=(p.desc&&p.desc.length)?p.desc:(DESC[p.title]||[]),col=card.style.getPropertyValue('--c').trim()||GOLD;
+ const bossTxt=p.boss==='C01'||p.boss==='C02'||!b?(b?esc(b.name):esc(p.boss||'')):`${b.vac?'暫待':esc(b.name)}（${esc(b.title)}）`;
+ const notes=[p.acting?`目前暫代${esc(p.acting)}${esc(p.title)}`:'',p.note?esc(p.note):''].filter(Boolean).join('<br>');
+ cb.innerHTML=`<div class="ctop"><div class="photo">${photoBox(p,col)}</div><div><b>${p.vac?'暫待':esc(p.name)}</b>${p.nick?`<div class="nick">${esc(p.nick)}</div>`:''}<span class="ttl">${esc(p.title)}</span></div></div>
+  <dl>${p.dept&&p.dept!=='核心'?`<dt>部門</dt><dd>${esc(p.dept)}</dd>`:''}${p.sites&&p.sites.length?`<dt>院區</dt><dd>${esc(p.sites.join('、'))}</dd>`:''}${p.date?`<dt>到職日</dt><dd>${esc(p.date)}</dd>`:''}${p.boss?`<dt>直屬主管</dt><dd>${bossTxt}</dd>`:''}${p.vac?'<dt>狀態</dt><dd>職位招募中</dd>':''}${notes?`<dt>備註</dt><dd>${notes}</dd>`:''}</dl>
+  ${d.length?`<h3>工作內容</h3><ul>${d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`;
+ card.classList.add('on');mask.classList.add('on');
+}
+
+/* ---------- 導覽 ---------- */
+function buildNav(){nav.innerHTML=`<button class="ic" data-m="-1" aria-label="上一站">‹</button>${STEPS.map((t,i)=>`<button data-s="${i}">${esc(t)}</button>`).join('')}<button class="ic" data-m="1" aria-label="下一站">›</button><button data-r="1">重播</button><button data-f="1">全螢幕</button>`}
+function go(i){cur=(i+STEPS.length)%STEPS.length;closeCard();
+ nav.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===cur));
+ if(cur===0){det.classList.remove('on');ov.classList.remove('back')}else{detail(cur);det.classList.add('on');ov.classList.add('back')}
+ document.querySelector('.wm').style.opacity=cur>0?0:'';
+ if(cur>0){bgl.style.setProperty('--g',card.style.getPropertyValue('--c')||GOLD);bgl.classList.add('on')}else bgl.classList.remove('on');
+}
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s)go(+b.dataset.s);else if(b.dataset.m)go(cur+ +b.dataset.m);
+ else if(b.dataset.r){go(0);overview()}
+ else if(b.dataset.f){const d=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen()).catch(()=>{})}catch(_){}}});
+ov.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&+g.dataset.go>=0)go(+g.dataset.go)});
+ds.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g&&by[g.dataset.id])openCard(by[g.dataset.id])});
+mask.addEventListener('click',closeCard);$('cx').addEventListener('click',closeCard);
+addEventListener('keydown',e=>{if(!STEPS.length||$('gate'))return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+ else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+ else if(e.key==='Escape'){if(card.classList.contains('on'))closeCard();else go(0)}});
+
+/* ---------- 啟動 ---------- */
+$('gf').addEventListener('submit',e=>{e.preventDefault();const c=$('gc').value.trim();if(c)enter(c)});
+if(API_URL.startsWith('http')){let saved='';try{saved=sessionStorage.getItem('orgcode')||''}catch(e){}if(saved)enter(saved);else $('gc').focus()}
+else $('msg').textContent='尚未設定 API_URL（請在 index.html 最上面貼上 Apps Script 網址）';
+}
+</script>
+</body>
+</html>
