@@ -33,9 +33,9 @@ h1{font:900 clamp(22px,3vw,38px)/1.05 "Noto Serif TC",serif;margin:0;letter-spac
 .badge{border:1px solid currentColor;border-radius:99px;padding:2px 12px;font-size:13px}
 .dbox{flex:1;position:relative;margin-top:10px}
 .dbox svg{position:absolute;inset:0;width:100%;height:100%}
-nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px;border-radius:99px;background:rgba(20,19,24,.72);backdrop-filter:blur(10px);border:1px solid rgba(230,203,142,.18);z-index:6;max-width:96vw}
+nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:2px;flex-wrap:wrap;justify-content:center;padding:6px;border-radius:99px;background:rgba(20,19,24,.72);backdrop-filter:blur(10px);border:1px solid rgba(230,203,142,.18);z-index:6;max-width:96vw}
 nav:empty{display:none}
-nav button{font:500 14px "Noto Sans TC",sans-serif;color:var(--ink);background:none;border:0;border-radius:99px;min-height:44px;padding:0 11px;cursor:pointer;white-space:nowrap}
+nav button{font:500 14px "Noto Sans TC",sans-serif;color:var(--ink);background:none;border:0;border-radius:99px;min-height:44px;padding:0 9px;cursor:pointer;white-space:nowrap}
 nav button.on{background:var(--gold);color:#17130a}
 nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 nav .ic{color:var(--gold);font-size:18px}
@@ -53,15 +53,6 @@ nav .ic{color:var(--gold);font-size:18px}
 #card h3{font-size:14px;color:var(--c);letter-spacing:.15em;margin:18px 0 6px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
 #card ul{margin:0;padding-left:1.2em;font-size:15px;line-height:1.7}
 #card .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer}
-#gate{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1a1710,#05060a 70%)}
-#gate form{width:min(360px,88vw);text-align:center}
-#gate img{width:180px;opacity:.9;margin-bottom:18px}
-#gate p{color:var(--mute);font-size:14px;margin:0 0 16px}
-#gate input{width:100%;font:16px "Noto Sans TC",sans-serif;padding:12px 16px;border-radius:12px;border:1px solid rgba(230,203,142,.4);background:#0e0e14;color:var(--ink);text-align:center;letter-spacing:.2em}
-#gate input:focus{outline:2px solid var(--gold);outline-offset:2px}
-#gate button{margin-top:12px;width:100%;min-height:46px;border:0;border-radius:12px;background:var(--gold);color:#17130a;font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
-#gate button:disabled{opacity:.6;cursor:wait}
-#msg{min-height:22px;margin-top:12px;color:#f0a08c;font-size:14px}
 svg text{font-family:"Noto Sans TC",sans-serif}
 .serif{font-family:"Noto Serif TC",serif;font-weight:900}
 .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s cubic-bezier(.6,0,.2,1) forwards}
@@ -76,6 +67,79 @@ svg text{font-family:"Noto Sans TC",sans-serif}
 @keyframes tw{from{opacity:.15}to{opacity:.9}}
 @keyframes vac{from{opacity:.45}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.draw,.pop,.flow,.tw,.vac{animation:none;opacity:1;stroke-dashoffset:0;transform:none}}
+
+/* ===== 封面 ===== */
+#cover{position:fixed;inset:0;z-index:20;background:#05060a;transition:opacity 1s}
+#cover.out{opacity:0;pointer-events:none}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#cui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.clogo{position:relative;width:min(420px,72vw);aspect-ratio:1000/650;opacity:0;transition:opacity 1.2s ease}
+.clogo.on{opacity:1}
+.clogo img{width:100%;height:100%;display:block}
+.clogo::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,248,225,.95) 50%,transparent 65%);background-size:300% 100%;background-position:120% 0;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat;mix-blend-mode:screen;opacity:0}
+.clogo.shine::after{animation:shine 1.6s ease-in-out forwards}
+@keyframes shine{0%{opacity:1;background-position:120% 0}100%{opacity:1;background-position:-20% 0}}
+.ctitle{margin-top:22px;opacity:0;transform:translateY(14px);transition:1s cubic-bezier(.2,.8,.2,1)}
+.ctitle.on{opacity:1;transform:none}
+.ctitle h2{font:900 clamp(26px,3.6vw,40px)/1.1 "Noto Serif TC",serif;letter-spacing:.6em;margin:0 0 0 .6em;background:linear-gradient(90deg,#f6e2b0,#c9a45c,#f6e2b0);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gl 6s linear infinite}
+.ctitle p{margin:8px 0 0;font-size:12px;letter-spacing:.5em;color:var(--mute)}
+@keyframes gl{to{background-position:-200% 0}}
+#gf{margin-top:30px;width:min(340px,86vw);opacity:0;transform:translateY(16px);transition:1s cubic-bezier(.2,.8,.2,1) .2s}
+#gf.on{opacity:1;transform:none}
+#gc{width:100%;font:16px "Noto Sans TC",sans-serif;padding:13px 16px;border-radius:99px;border:1px solid rgba(230,203,142,.35);background:rgba(10,10,16,.7);color:var(--ink);text-align:center;letter-spacing:.3em}
+#gc::placeholder{letter-spacing:.1em;color:#6f6a60}
+#gc:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(230,203,142,.12),0 0 30px -6px var(--gold)}
+#gb{margin-top:12px;width:100%;min-height:48px;border:0;border-radius:99px;background:linear-gradient(90deg,#c9a45c,#f1d38e,#c9a45c);background-size:200% 100%;color:#17130a;font:700 16px "Noto Sans TC",sans-serif;letter-spacing:.4em;cursor:pointer;transition:background-position .6s}
+#gb:hover{background-position:100% 0}#gb:disabled{opacity:.7;cursor:wait}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#msg{min-height:22px;margin-top:10px;font-size:14px;color:#f0a08c}
+#cui.leave>*{opacity:0!important;transition:opacity .5s}
+#flash{position:fixed;inset:0;z-index:21;background:radial-gradient(circle,#fff6dc,#e6cb8e 40%,transparent 75%);opacity:0;pointer-events:none}
+#flash.on{animation:flash 1.1s ease-out forwards}
+@keyframes flash{0%{opacity:0}30%{opacity:.85}100%{opacity:0}}
+/* ===== 管理後台 ===== */
+#adm{position:fixed;inset:0;z-index:10;background:rgba(6,7,11,.97);display:none;flex-direction:column}
+#adm.on{display:flex}
+.ah{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px max(3vw,16px);border-bottom:1px solid rgba(230,203,142,.2)}
+.ah h2{font:900 24px "Noto Serif TC",serif;margin:0;color:var(--gold);letter-spacing:.1em}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.btn{font:500 15px "Noto Sans TC",sans-serif;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid rgba(230,203,142,.3);background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--gold)}
+.btn.on,.btn.pri{background:var(--gold);color:#17130a;border-color:var(--gold);font-weight:700}
+.btn.warn{border-color:#c77;color:#f0a08c}
+.btn:focus-visible,.ab input:focus,.ab select:focus,.ab textarea:focus,#ed input:focus,#ed select:focus,#ed textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.ab{flex:1;overflow:auto;padding:18px max(3vw,16px) 40px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.ab input,.ab select,.ab textarea,#ed input,#ed select,#ed textarea{font:16px "Noto Sans TC",sans-serif;background:#0f1017;color:var(--ink);border:1px solid #3a3a44;border-radius:8px;padding:8px 10px;min-height:40px}
+.ab textarea,#ed textarea{min-height:80px;width:100%;resize:vertical}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;color:var(--mute);font-weight:500;padding:8px;border-bottom:1px solid #333;position:sticky;top:-18px;background:#06070b}
+.tbl td{padding:8px;border-bottom:1px solid #22232b;vertical-align:middle}
+.tbl tr.pr{cursor:pointer}.tbl tr.pr:hover td{background:#14151d}
+.tbl tr.gone td{color:#777;background:#111}
+.th{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#22232e;display:block}
+.st{display:inline-block;padding:1px 10px;border-radius:99px;font-size:13px;border:1px solid currentColor}
+.st.在職{color:#7fd1a3}.st.暫待{color:#8fb4ff}.st.離職{color:#888}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.dr{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;gap:10px;align-items:start;margin-bottom:10px}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 64px 64px auto;gap:10px;align-items:center;margin-bottom:10px}
+.sr input[type=color]{padding:2px;height:40px;width:64px}
+.lbl{font-size:13px;color:var(--mute);margin-bottom:4px;display:block}
+#ed{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);z-index:12;background:#0b0c12;border-left:1px solid rgba(230,203,142,.3);box-shadow:-30px 0 60px rgba(0,0,0,.6);display:none;flex-direction:column}
+#ed.on{display:flex}
+#edb{flex:1;overflow:auto;padding:20px 22px}
+#edb label{display:block;margin-bottom:12px}
+#edb input:not([type=checkbox]),#edb select{width:100%}
+.chk{display:flex;gap:14px;flex-wrap:wrap;padding:6px 0}
+.chk label{display:flex!important;align-items:center;gap:6px;margin:0!important}
+.edf{display:flex;gap:10px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid #222}
+.phr{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.phr img,.phr .ph0{width:84px;height:104px;border-radius:12px;object-fit:cover;background:#22232e;border:1px solid #444}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:30;padding:10px 20px;border-radius:99px;background:#1c1d26;border:1px solid var(--gold);color:var(--ink);display:none}
+#toast.on{display:block}#toast.err{border-color:#e08070;color:#f0a08c}
+.cardedit{margin-top:16px;width:100%}
+@media(max-width:600px){.dr,.sr{grid-template-columns:1fr}.tbl .hm{display:none}}
 </style>
 </head>
 <body>
@@ -85,7 +149,15 @@ svg text{font-family:"Noto Sans TC",sans-serif}
 <div id="det" aria-live="polite"><div class="dh" id="dh"></div><div class="dbox"><svg id="ds" preserveAspectRatio="xMidYMid meet"></svg></div></div>
 <div id="mask"></div><div id="card" role="dialog" aria-modal="true"><button class="x" aria-label="關閉" id="cx">×</button><div id="cb"></div></div>
 <nav id="nav"></nav>
-<div id="gate"><form id="gf"><img src="logo.png" alt="欣莘醫美集團"><p>請輸入存取代碼</p><input id="gc" type="password" autocomplete="off" aria-label="存取代碼"><button id="gb">進入</button><div id="msg" role="alert"></div></form></div>
+<div id="adm"><div class="ah"><h2>管理後台</h2><div class="tabs" id="atabs"></div><button class="btn" id="aclose">回到組織圖</button></div><div class="ab" id="ab"></div></div>
+<div id="ed" role="dialog" aria-modal="true"><div id="edb"></div><div class="edf" id="edf"></div></div>
+<div id="toast" role="status"></div>
+<div id="cover"><canvas id="cv"></canvas><div id="cui">
+ <div class="clogo" id="clogo"><img id="cimg" src="logo.png" alt="欣莘醫美集團"></div>
+ <div class="ctitle" id="ctitle"><h2>組織圖</h2><p>ORGANIZATION CHART</p></div>
+ <form id="gf" autocomplete="off"><input id="gc" type="password" placeholder="請輸入存取代碼" aria-label="存取代碼"><button id="gb">進　入</button><div id="msg" role="alert"></div></form>
+</div></div>
+<div id="flash"></div>
 <script>
 {
 /* ======== 只要改這一行：貼上 Apps Script 網頁應用程式網址 ======== */
@@ -95,7 +167,7 @@ const API_URL='https://script.google.com/macros/s/AKfycbxEX4oqT5T17wph8oTkHSwQ6L
 const GOLD='#e6cb8e',GOLDG='#f6e2b0',HQ='#d9cfb8',NURSE='#efc7b4';
 const DEF=[{c:'#b08a45',g:'#f1d38e'},{c:'#0f5c3b',g:'#41c98b'},{c:'#143a8c',g:'#5c98ff'},{c:'#5e2d6b',g:'#d593e6'}];
 const COLS=['諮詢師','美容師','櫃台','護理師'];
-let P=[],SITES=[],DESC={},PHOTO={},by={},STEPS=[],DEPTS=[],OPS=null,NUR=null,cur=0,CODE='';
+let P=[],ALL=[],SITES=[],DESC={},PHOTO={},by={},STEPS=[],DEPTS=[],OPS=null,NUR=null,cur=0,CODE='',ADMIN=false,AD={},started=false,coverOn=true;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
@@ -112,14 +184,22 @@ async function api(body,tries=3){
  }
 }
 async function enter(code){
- const gb=$('gb'),msg=$('msg');gb.disabled=true;msg.textContent='載入中…';
+ const gb=$('gb'),msg=$('msg');gb.disabled=true;msg.textContent='';gb.textContent='驗證中…';
  try{
   const res=await api({code});
-  if(!res.ok){msg.textContent=res.error==='代碼錯誤'?'代碼不正確，請再試一次':'讀取失敗：'+res.error;gb.disabled=false;try{sessionStorage.removeItem('orgcode')}catch(e){}return}
+  gb.disabled=false;gb.textContent='進　入';
+  if(!res.ok){msg.textContent=res.error==='代碼錯誤'?'代碼不正確，請再試一次':'讀取失敗：'+res.error;$('gf').classList.remove('shake');void $('gf').offsetWidth;$('gf').classList.add('shake');try{sessionStorage.removeItem('orgcode')}catch(e){}return}
   CODE=code;try{sessionStorage.setItem('orgcode',code)}catch(e){}
-  prepare(res.data);$('gate').remove();buildNav();overview();go(0);
-  api({code,action:'photos'}).then(r=>{if(r&&r.ok&&Object.keys(r.photos).length){PHOTO=r.photos;if(cur>0)detail(cur)}}).catch(()=>{});
- }catch(e){msg.textContent='連線失敗，請確認網路後再試一次';gb.disabled=false}
+  ADMIN=!!res.admin;applyData(res.data,true);
+  burst(()=>{started=true;buildNav();overview();go(0)});
+  api({code,action:'photos'}).then(r=>{if(r&&r.ok&&Object.keys(r.photos).length){Object.assign(PHOTO,r.photos);if(cur>0)detail(cur);if($('adm').classList.contains('on'))renderTab()}}).catch(()=>{});
+ }catch(e){gb.disabled=false;gb.textContent='進　入';msg.textContent='連線失敗，請確認網路後再試一次'}
+}
+function applyData(d,first){
+ ALL=d.people||[];
+ if(ADMIN)AD={descRows:d.descRows||[],siteRows:d.siteRows||[],conf:d.conf||{}};
+ prepare({...d,people:ALL.filter(p=>p.status!=='離職')});
+ if(!first&&started){buildNav();if(cur>=STEPS.length)cur=0;overview();go(cur)}
 }
 
 /* ---------- 資料整理 ---------- */
@@ -282,12 +362,13 @@ function openCard(p){
  const notes=[p.acting?`目前暫代${esc(p.acting)}${esc(p.title)}`:'',p.note?esc(p.note):''].filter(Boolean).join('<br>');
  cb.innerHTML=`<div class="ctop"><div class="photo">${photoBox(p,col)}</div><div><b>${p.vac?'暫待':esc(p.name)}</b>${p.nick?`<div class="nick">${esc(p.nick)}</div>`:''}<span class="ttl">${esc(p.title)}</span></div></div>
   <dl>${p.dept&&p.dept!=='核心'?`<dt>部門</dt><dd>${esc(p.dept)}</dd>`:''}${p.sites&&p.sites.length?`<dt>院區</dt><dd>${esc(p.sites.join('、'))}</dd>`:''}${p.date?`<dt>到職日</dt><dd>${esc(p.date)}</dd>`:''}${p.boss?`<dt>直屬主管</dt><dd>${bossTxt}</dd>`:''}${p.vac?'<dt>狀態</dt><dd>職位招募中</dd>':''}${notes?`<dt>備註</dt><dd>${notes}</dd>`:''}</dl>
-  ${d.length?`<h3>工作內容</h3><ul>${d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`;
+  ${d.length?`<h3>工作內容</h3><ul>${d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${ADMIN?`<button class="btn pri cardedit" id="cedit">編輯這個人</button>`:''}`;
  card.classList.add('on');mask.classList.add('on');
+ if(ADMIN)$('cedit').onclick=()=>{closeCard();editPerson(ALL.find(x=>x.id===p.id)||p)};
 }
 
 /* ---------- 導覽 ---------- */
-function buildNav(){nav.innerHTML=`<button class="ic" data-m="-1" aria-label="上一站">‹</button>${STEPS.map((t,i)=>`<button data-s="${i}">${esc(t)}</button>`).join('')}<button class="ic" data-m="1" aria-label="下一站">›</button><button data-r="1">重播</button><button data-f="1">全螢幕</button>`}
+function buildNav(){nav.innerHTML=`<button class="ic" data-m="-1" aria-label="上一站">‹</button>${STEPS.map((t,i)=>`<button data-s="${i}">${esc(t)}</button>`).join('')}<button class="ic" data-m="1" aria-label="下一站">›</button><button data-r="1">重播</button><button data-f="1">全螢幕</button>${ADMIN?'<button data-a="1">管理</button>':''}`}
 function go(i){cur=(i+STEPS.length)%STEPS.length;closeCard();
  nav.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===cur));
  if(cur===0){det.classList.remove('on');ov.classList.remove('back')}else{detail(cur);det.classList.add('on');ov.classList.add('back')}
@@ -297,19 +378,219 @@ function go(i){cur=(i+STEPS.length)%STEPS.length;closeCard();
 nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.s)go(+b.dataset.s);else if(b.dataset.m)go(cur+ +b.dataset.m);
  else if(b.dataset.r){go(0);overview()}
+ else if(b.dataset.a)openAdmin();
  else if(b.dataset.f){const d=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen()).catch(()=>{})}catch(_){}}});
 ov.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&+g.dataset.go>=0)go(+g.dataset.go)});
 ds.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g&&by[g.dataset.id])openCard(by[g.dataset.id])});
 mask.addEventListener('click',closeCard);$('cx').addEventListener('click',closeCard);
-addEventListener('keydown',e=>{if(!STEPS.length||$('gate'))return;
+addEventListener('keydown',e=>{if(!started||coverOn||e.target.closest('input,textarea,select'))return;
+ if($('ed').classList.contains('on')){if(e.key==='Escape')closeEd();return}
+ if($('adm').classList.contains('on')){if(e.key==='Escape')closeAdmin();return}
  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
  else if(e.key==='Escape'){if(card.classList.contains('on'))closeCard();else go(0)}});
 
+/* ---------- 封面動畫 ---------- */
+const cv=$('cv'),cx2=cv.getContext('2d'),cimg=$('cimg'),clogo=$('clogo'),ctitle=$('ctitle'),gf=$('gf');
+let CW,CH,stars=[],parts=[],cmode='form',ct0=0,bt0=0,raf=0;
+function csize(){const d=Math.min(devicePixelRatio||1,2);CW=innerWidth;CH=innerHeight;cv.width=CW*d;cv.height=CH*d;cx2.setTransform(d,0,0,d,0,0);stars=Array.from({length:Math.round(CW*CH/5000)},()=>({x:Math.random()*CW,y:Math.random()*CH,r:Math.random()*1.2+.2,p:Math.random()*6,z:Math.random()*.8+.2}))}
+function sample(){
+ const r=clogo.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height),oc=document.createElement('canvas');
+ oc.width=w;oc.height=h;const o=oc.getContext('2d');o.drawImage(cimg,0,0,w,h);
+ let d;try{d=o.getImageData(0,0,w,h).data}catch(e){return []}
+ const pts=[],step=Math.max(2,Math.round(Math.sqrt(w*h/2600))),cx=CW/2,cy=CH/2,R=Math.max(CW,CH)*.75;
+ for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){const i=(y*w+x)*4;if(d[i+3]>90)pts.push({tx:r.left+x,ty:r.top+y,c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`})}
+ return pts.map(p=>{const a=Math.random()*6.283,rr=R*(.6+Math.random()*.6);return {...p,sx:cx+Math.cos(a)*rr,sy:cy+Math.sin(a)*rr,x:0,y:0,px:0,py:0,dl:Math.random()*900+Math.hypot(p.tx-cx,p.ty-cy)*1.2,s:Math.random()*1.1+.7,sw:Math.random()*6.28,vx:0,vy:0}});
+}
+const ease4=t=>1-Math.pow(1-t,4);
+function coverStart(){
+ parts=sample();cmode='form';ct0=performance.now();const T=reduce?0:1;
+ setTimeout(()=>clogo.classList.add('on'),3300*T);
+ setTimeout(()=>clogo.classList.add('shine'),3900*T);
+ setTimeout(()=>ctitle.classList.add('on'),4300*T);
+ setTimeout(()=>{gf.classList.add('on');$('gc').focus({preventScroll:true})},4700*T);
+ raf=requestAnimationFrame(cframe);
+}
+function cframe(now){
+ if(cmode==='done')return;
+ const t=now-ct0,cx=CW/2,cy=CH/2;
+ cx2.globalCompositeOperation='source-over';cx2.fillStyle=cmode==='burst'?'rgba(5,6,10,.22)':'rgba(5,6,10,.32)';cx2.fillRect(0,0,CW,CH);
+ cx2.globalCompositeOperation='lighter';
+ for(const s of stars){
+  if(cmode==='burst'){const k=1+(now-bt0)/260*s.z,nx=cx+(s.x-cx)*1.035,ny=cy+(s.y-cy)*1.035;
+   cx2.strokeStyle=`rgba(255,240,210,${.5*s.z})`;cx2.lineWidth=s.r*Math.min(k,3);cx2.beginPath();cx2.moveTo(s.x,s.y);cx2.lineTo(nx,ny);cx2.stroke();s.x=nx;s.y=ny;
+   if(s.x<-50||s.x>CW+50||s.y<-50||s.y>CH+50){s.x=cx+(Math.random()-.5)*60;s.y=cy+(Math.random()-.5)*60}}
+  else{const a=.25+.55*Math.abs(Math.sin(now/1400+s.p));cx2.fillStyle=`rgba(255,250,235,${a*s.z})`;cx2.fillRect(s.x,s.y,s.r,s.r)}
+ }
+ for(const p of parts){
+  p.px=p.x;p.py=p.y;
+  if(cmode==='burst'){p.vx*=1.07;p.vy*=1.07;p.x+=p.vx;p.y+=p.vy}
+  else{const k=reduce?1:Math.min(1,Math.max(0,(t-p.dl)/1900)),e=ease4(k),sw=(1-e)*60;
+   p.x=p.sx+(p.tx-p.sx)*e+Math.cos(p.sw+t/400)*sw;p.y=p.sy+(p.ty-p.sy)*e+Math.sin(p.sw+t/400)*sw;
+   if(k>=1){p.x=p.tx+Math.cos(p.sw+now/900)*1.2;p.y=p.ty+Math.sin(p.sw+now/900)*1.2}
+   if(t<p.dl&&!reduce){p.px=p.x;p.py=p.y}}
+  cx2.globalAlpha=cmode==='burst'?1:(t>3300?Math.max(.25,1-(t-3300)/1500):1);
+  if(cmode==='burst'||(t>p.dl&&t<p.dl+1900)){cx2.strokeStyle=p.c;cx2.lineWidth=p.s;cx2.beginPath();cx2.moveTo(p.px,p.py);cx2.lineTo(p.x,p.y);cx2.stroke()}
+  else{cx2.fillStyle=p.c;cx2.beginPath();cx2.arc(p.x,p.y,p.s,0,6.283);cx2.fill()}
+ }
+ cx2.globalAlpha=1;
+ const glow=cmode==='burst'?Math.min(1,(now-bt0)/500):Math.min(1,t/3500)*.5,g=cx2.createRadialGradient(cx,cy,0,cx,cy,Math.max(CW,CH)*.45);
+ g.addColorStop(0,`rgba(230,203,142,${.10*glow})`);g.addColorStop(1,'rgba(0,0,0,0)');cx2.fillStyle=g;cx2.fillRect(0,0,CW,CH);
+ raf=requestAnimationFrame(cframe);
+}
+function burst(then){
+ cmode='burst';bt0=performance.now();$('cui').classList.add('leave');
+ const cx=CW/2,cy=CH/2;
+ for(const p of parts){const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy)||1;p.vx=dx/d*(2+Math.random()*3);p.vy=dy/d*(2+Math.random()*3)}
+ setTimeout(()=>$('flash').classList.add('on'),reduce?0:700);
+ setTimeout(()=>{then();$('cover').classList.add('out');coverOn=false},reduce?50:1100);
+ setTimeout(()=>{cmode='done';cancelAnimationFrame(raf);$('cover').style.display='none';$('flash').classList.remove('on')},reduce?100:2200);
+}
+addEventListener('resize',()=>{if(!coverOn)return;csize();if(cmode==='form')parts=sample().map(p=>({...p,dl:-99999}))});
+
+/* ---------- 管理後台 ---------- */
+const DEPT_OPTS=['核心','營業部','護理部','現場營業部','櫃台','行政財務部','行銷部','人資部'],GROUP_OPTS=['店長','諮詢師','美容師','櫃台','護理師','麻醉護理師'],STATUS=['在職','暫待','離職'];
+let TAB='people',FILTER={q:'',dept:'',site:'',gone:false},EDIT=null,NEWPHOTO=null;
+function toast(t,err){const el=$('toast');el.textContent=t;el.className='on'+(err?' err':'');clearTimeout(el._t);el._t=setTimeout(()=>el.className='',err?5000:2200)}
+async function adminCall(body,okMsg){
+ try{const r=await api({code:CODE,...body},1);if(!r.ok){toast(r.error||'儲存失敗',1);return null}
+  applyData(r.data);if(okMsg)toast(okMsg);return r}
+ catch(e){toast('連線失敗，請再試一次',1);return null}
+}
+function openAdmin(){closeCard();$('adm').classList.add('on');renderTab()}
+function closeAdmin(){$('adm').classList.remove('on')}
+$('aclose').onclick=closeAdmin;
+const TABS=[['people','人員'],['desc','職務說明'],['sites','據點'],['conf','設定']];
+function renderTab(){
+ $('atabs').innerHTML=TABS.map(([k,t])=>`<button class="btn${TAB===k?' on':''}" data-t="${k}">${t}</button>`).join('');
+ ({people:renderPeople,desc:renderDesc,sites:renderSites,conf:renderConf})[TAB]();
+}
+$('atabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){TAB=b.dataset.t;renderTab()}};
+const bossName=id=>{const b=ALL.find(p=>p.id===id);return b?(b.vac?'暫待':b.name)+(b.title&&b.name!==b.title?'（'+b.title+'）':''):(id||'')};
+const thumb=p=>PHOTO[p.id]?`<img class="th" src="${PHOTO[p.id]}" alt="">`:`<span class="th"></span>`;
+function renderPeople(){
+ const depts=[...new Set(ALL.map(p=>p.dept).filter(Boolean))];
+ const q=FILTER.q.trim().toLowerCase();
+ const list=ALL.filter(p=>(FILTER.gone||p.status!=='離職')&&(!FILTER.dept||p.dept===FILTER.dept)&&(!FILTER.site||p.sites.includes(FILTER.site))
+  &&(!q||[p.rawName,p.nick,p.title,p.rawId,p.dept].join(' ').toLowerCase().includes(q)));
+ const nGone=ALL.filter(p=>p.status==='離職').length;
+ $('ab').innerHTML=`<div class="bar">
+  <input id="fq" placeholder="搜尋姓名、別名、職稱、編號" value="${esc(FILTER.q)}" style="flex:1;min-width:200px">
+  <select id="fd"><option value="">全部部門</option>${depts.map(d=>`<option${d===FILTER.dept?' selected':''}>${esc(d)}</option>`).join('')}</select>
+  <select id="fs"><option value="">全部院區</option>${SITES.map(s=>`<option${s.k===FILTER.site?' selected':''}>${esc(s.k)}</option>`).join('')}</select>
+  <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="fg"${FILTER.gone?' checked':''} style="min-height:0">顯示離職（${nGone}）</label>
+  <button class="btn pri" id="addp">＋ 新增人員</button><button class="btn" id="addv">＋ 新增暫待職位</button></div>
+  <table class="tbl"><thead><tr><th></th><th>姓名</th><th class="hm">別名</th><th>職稱</th><th class="hm">部門</th><th>院區</th><th class="hm">直屬主管</th><th>狀態</th></tr></thead><tbody>
+  ${list.map(p=>`<tr class="pr${p.status==='離職'?' gone':''}" data-r="${p._r}"><td>${thumb(p)}</td><td>${p.vac?'<i>暫待</i>':esc(p.rawName)}</td><td class="hm">${esc(p.nick)}</td><td>${esc(p.title)}</td><td class="hm">${esc(p.dept)}</td><td>${esc(p.sites.join('、'))}</td><td class="hm">${esc(bossName(p.boss))}</td><td><span class="st ${esc(p.status)}">${esc(p.status)}</span></td></tr>`).join('')}
+  </tbody></table>${list.length?'':'<p style="color:var(--mute)">沒有符合的人員</p>'}`;
+ $('fq').oninput=e=>{FILTER.q=e.target.value;const pos=e.target.selectionStart;renderPeople();$('fq').focus();$('fq').setSelectionRange(pos,pos)};
+ $('fd').onchange=e=>{FILTER.dept=e.target.value;renderPeople()};
+ $('fs').onchange=e=>{FILTER.site=e.target.value;renderPeople()};
+ $('fg').onchange=e=>{FILTER.gone=e.target.checked;renderPeople()};
+ $('addp').onclick=()=>editPerson(null);
+ $('addv').onclick=()=>editPerson({status:'暫待',vac:1,sites:[],dept:'現場營業部'},true);
+ $('ab').querySelector('tbody').onclick=e=>{const tr=e.target.closest('tr[data-r]');if(tr)editPerson(ALL.find(p=>String(p._r)===tr.dataset.r))};
+}
+const toInputDate=s=>(s||'').replace(/\//g,'-').replace(/^(\d{4})-(\d{1,2})-(\d{1,2}).*$/,(m,y,a,b)=>`${y}-${a.padStart(2,'0')}-${b.padStart(2,'0')}`);
+function editPerson(p,isVacancy){
+ const isNew=!p||!p._r;p=p||{status:'在職',sites:[]};EDIT=p;NEWPHOTO=null;
+ const titles=[...new Set(ALL.map(x=>x.title).concat(Object.keys(DESC)).filter(Boolean))];
+ const depts=[...new Set(DEPT_OPTS.concat(ALL.map(x=>x.dept)).filter(Boolean))];
+ const groups=[...new Set(GROUP_OPTS.concat(ALL.map(x=>x.group)).filter(Boolean))];
+ const bosses=ALL.filter(x=>x.status!=='離職'&&!x.vac&&x.rawId&&x.rawId!==p.rawId);
+ const def=(DESC[p.title]||[]).join('\n');
+ const opt=(v,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(v||'（無）')}</option>`;
+ $('edb').innerHTML=`<h2 style="font:900 24px 'Noto Serif TC',serif;color:var(--gold);margin:0 0 16px">${isNew?(isVacancy?'新增暫待職位':'新增人員'):'編輯：'+esc(p.vac?'暫待職位':p.rawName)}</h2>
+  <div class="phr">${!p.vac&&PHOTO[p.id]?`<img id="php" src="${PHOTO[p.id]}" alt="">`:`<span class="ph0" id="php"></span>`}
+   <div><label class="btn" style="display:inline-flex;align-items:center;margin:0">選擇照片<input type="file" id="phf" accept="image/*" hidden></label><div class="lbl" style="margin-top:6px">會自動縮小，存到雲端硬碟，檔名用員工編號</div></div></div>
+  <div class="grid2">
+   <label><span class="lbl">員工編號</span><input id="f_id" value="${esc(p.rawId||'')}"></label>
+   <label><span class="lbl">姓名${isVacancy||p.status==='暫待'?'（暫待可空白）':''}</span><input id="f_name" value="${esc(p.rawName||'')}"></label>
+   <label><span class="lbl">別名</span><input id="f_nick" value="${esc(p.nick||'')}"></label>
+   <label><span class="lbl">職稱</span><input id="f_title" list="dl_t" value="${esc(p.title||'')}"></label>
+   <label><span class="lbl">部門</span><input id="f_dept" list="dl_d" value="${esc(p.dept||'')}"></label>
+   <label><span class="lbl">分組（分店頁的欄位）</span><input id="f_group" list="dl_g" value="${esc(p.group||'')}"></label>
+   <label><span class="lbl">直屬主管</span><select id="f_boss">${opt('',p.boss||'')}${bosses.map(b=>`<option value="${esc(b.rawId)}"${b.rawId===p.boss?' selected':''}>${esc(b.rawName)}（${esc(b.title)}）</option>`).join('')}</select></label>
+   <label><span class="lbl">狀態</span><select id="f_status">${STATUS.map(x=>opt(x,p.status||'在職')).join('')}</select></label>
+   <label><span class="lbl">到職日</span><input id="f_date" type="date" value="${esc(toInputDate(p.date))}"></label>
+   <label><span class="lbl">排序（數字小的排前面）</span><input id="f_order" type="number" value="${esc(p.rawOrder||'')}"></label>
+   <label><span class="lbl">暫代院區</span><select id="f_acting">${opt('',p.acting||'')}${SITES.map(s=>opt(s.k,p.acting||'')).join('')}</select></label>
+   <label style="display:flex;align-items:center;gap:8px;margin-top:22px"><input type="checkbox" id="f_lead"${p.lead?' checked':''} style="min-height:0;width:auto">組長／部門主管</label>
+  </div>
+  <span class="lbl">院區（跨店可複選，第一個勾的算人數）</span><div class="chk" id="f_sites">${SITES.map(s=>`<label><input type="checkbox" value="${esc(s.k)}"${(p.sites||[]).includes(s.k)?' checked':''} style="min-height:0;width:auto">${esc(s.k)}</label>`).join('')}</div>
+  <label><span class="lbl">工作內容（每點一行；空白就用職務說明的預設）</span><textarea id="f_desc" placeholder="${esc(def)}">${esc(p.rawDesc||'')}</textarea></label>
+  <label><span class="lbl">備註</span><input id="f_note" value="${esc(p.note||'')}"></label>
+  <datalist id="dl_t">${titles.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><datalist id="dl_d">${depts.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><datalist id="dl_g">${groups.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`;
+ $('edf').innerHTML=`<button class="btn pri" id="esave">儲存</button><button class="btn" id="ecancel">取消</button>${!isNew?(p.status==='離職'?'<button class="btn" id="eback">恢復在職</button>':'<button class="btn warn" id="egone">標記離職</button>'):''}`;
+ $('ed').classList.add('on');
+ $('phf').onchange=e=>{const f=e.target.files[0];if(!f)return;resizeImg(f).then(u=>{NEWPHOTO=u;$('php').outerHTML=`<img id="php" src="${u}" alt="">`}).catch(()=>toast('讀不到這張照片',1))};
+ $('f_title').onchange=()=>{$('f_desc').placeholder=(DESC[$('f_title').value]||[]).join('\n')};
+ $('ecancel').onclick=closeEd;
+ $('esave').onclick=()=>savePerson();
+ if($('egone'))$('egone').onclick=()=>{$('f_status').value='離職';savePerson('已標記離職，試算表會移到最下面反灰')};
+ if($('eback'))$('eback').onclick=()=>{$('f_status').value='在職';savePerson('已恢復在職')};
+}
+function closeEd(){$('ed').classList.remove('on');EDIT=null;NEWPHOTO=null}
+function resizeImg(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{
+ const M=480,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+ c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};im.src=fr.result};fr.readAsDataURL(file)})}
+async function savePerson(okMsg){
+ const v=id=>$(id).value.trim(),p=EDIT||{};
+ const sites=[...$('f_sites').querySelectorAll('input:checked')].map(x=>x.value);
+ const f={id:v('f_id'),name:v('f_name'),nick:v('f_nick'),title:v('f_title'),dept:v('f_dept'),group:v('f_group'),boss:$('f_boss').value,status:$('f_status').value,
+  date:v('f_date').replace(/-/g,'/'),order:v('f_order'),acting:$('f_acting').value,lead:$('f_lead').checked?'是':'',site:sites.join(','),desc:$('f_desc').value.trim(),note:v('f_note')};
+ if(!f.name&&f.status!=='暫待'){toast('請填姓名，或把狀態設成「暫待」',1);return}
+ if(NEWPHOTO&&!f.id){toast('要上傳照片，請先填員工編號',1);return}
+ $('esave').disabled=true;$('esave').textContent='儲存中…';
+ const r=await adminCall({action:'savePerson',person:{_r:p._r||0,origId:p.rawId||'',f}});
+ if(r&&NEWPHOTO){const u=NEWPHOTO,r2=await adminCall({action:'uploadPhoto',id:r.id,dataUrl:u});if(r2)PHOTO[r.id]=u}
+ if(r){toast(okMsg||'已儲存，試算表已同步');closeEd();if($('adm').classList.contains('on'))renderTab();else if(cur>0)detail(cur)}
+ else if($('esave')){$('esave').disabled=false;$('esave').textContent='儲存'}
+}
+function renderDesc(){
+ const rows=AD.descRows.map(r=>({t:r['職稱'],d:r['工作內容']}));
+ const draw=()=>{$('ab').innerHTML=`<p class="lbl">每個職稱的預設工作內容，每點一行。人員頁有另外填工作內容的人，以人員頁為準。</p>
+  ${rows.map((r,i)=>`<div class="dr"><input data-i="${i}" data-k="t" value="${esc(r.t)}" placeholder="職稱"><textarea data-i="${i}" data-k="d" placeholder="工作內容">${esc(r.d)}</textarea><button class="btn warn" data-del="${i}" aria-label="刪除">刪除</button></div>`).join('')}
+  <div class="bar"><button class="btn" id="dadd">＋ 新增職稱</button><button class="btn pri" id="dsave">儲存職務說明</button></div>`;
+  $('ab').oninput=e=>{const x=e.target;if(x.dataset.i)rows[x.dataset.i][x.dataset.k]=x.value};
+  $('ab').onclick=e=>{const d=e.target.closest('[data-del]');if(d){rows.splice(+d.dataset.del,1);draw()}};
+  $('dadd').onclick=()=>{rows.push({t:'',d:''});draw()};
+  $('dsave').onclick=()=>adminCall({action:'saveTable',sheet:'職務說明',rows:rows.filter(r=>r.t.trim()).map(r=>({'職稱':r.t,'工作內容':r.d}))},'職務說明已儲存');};
+ draw();
+}
+function renderSites(){
+ const rows=AD.siteRows.map(r=>({k:r['據點'],tag:r['標籤'],c:r['深色']||'#555555',g:r['光色']||'#cccccc'}));
+ const draw=()=>{$('ab').innerHTML=`<p class="lbl">分店的名稱、標籤（例如 2027.01 開幕）和顏色。深色是卡片底色，光色是光脈和字的顏色。</p>
+  <div class="sr lbl"><span>據點</span><span>標籤</span><span>深色</span><span>光色</span><span></span></div>
+  ${rows.map((r,i)=>`<div class="sr"><input data-i="${i}" data-k="k" value="${esc(r.k)}"><input data-i="${i}" data-k="tag" value="${esc(r.tag)}"><input type="color" data-i="${i}" data-k="c" value="${esc(r.c)}" aria-label="深色"><input type="color" data-i="${i}" data-k="g" value="${esc(r.g)}" aria-label="光色"><button class="btn warn" data-del="${i}">刪除</button></div>`).join('')}
+  <div class="bar"><button class="btn" id="sadd">＋ 新增據點</button><button class="btn pri" id="ssave">儲存據點</button></div>`;
+  $('ab').oninput=e=>{const x=e.target;if(x.dataset.i)rows[x.dataset.i][x.dataset.k]=x.value};
+  $('ab').onclick=e=>{const d=e.target.closest('[data-del]');if(d){rows.splice(+d.dataset.del,1);draw()}};
+  $('sadd').onclick=()=>{rows.push({k:'',tag:'',c:'#5e2d6b',g:'#d593e6'});draw()};
+  $('ssave').onclick=()=>adminCall({action:'saveTable',sheet:'據點',rows:rows.filter(r=>r.k.trim()).map(r=>({'據點':r.k,'標籤':r.tag,'深色':r.c,'光色':r.g}))},'據點已儲存');};
+ draw();
+}
+function renderConf(){
+ const c=AD.conf;
+ $('ab').innerHTML=`<div class="grid2" style="max-width:820px">
+  <label><span class="lbl">存取代碼（一般瀏覽）</span><input id="c_v" value="${esc(c['存取代碼'])}"></label>
+  <label><span class="lbl">管理代碼（可以修改資料）</span><input id="c_a" value="${esc(c['管理代碼'])}"></label>
+  <label style="grid-column:1/-1"><span class="lbl">照片資料夾ID（空白的話，第一次上傳照片會自動建立「欣莘組織圖照片」資料夾）</span><input id="c_p" value="${esc(c['照片資料夾ID'])}"></label></div>
+  <div class="bar" style="margin-top:14px"><button class="btn pri" id="csave">儲存設定</button></div>
+  <p class="lbl">改了管理代碼之後，下次進入要用新的代碼。</p>`;
+ $('csave').onclick=async()=>{const conf={'存取代碼':$('c_v').value.trim(),'管理代碼':$('c_a').value.trim(),'照片資料夾ID':$('c_p').value.trim()};
+  if(!conf['存取代碼']||!conf['管理代碼']){toast('兩組代碼都不能空白',1);return}
+  const r=await adminCall({action:'saveConf',conf},'設定已儲存');if(r){CODE=conf['管理代碼'];try{sessionStorage.setItem('orgcode',CODE)}catch(e){}}};
+}
+
 /* ---------- 啟動 ---------- */
-$('gf').addEventListener('submit',e=>{e.preventDefault();const c=$('gc').value.trim();if(c)enter(c)});
-if(API_URL.startsWith('http')){let saved='';try{saved=sessionStorage.getItem('orgcode')||''}catch(e){}if(saved)enter(saved);else $('gc').focus()}
-else $('msg').textContent='尚未設定 API_URL（請在 index.html 最上面貼上 Apps Script 網址）';
+$('gf').addEventListener('submit',e=>{e.preventDefault();const c=$('gc').value.trim();if(c&&!$('gb').disabled)enter(c)});
+{let saved='';try{saved=sessionStorage.getItem('orgcode')||''}catch(e){}if(saved)$('gc').value=saved}
+if(!API_URL.startsWith('http'))$('msg').textContent='尚未設定 API_URL（請在 index.html 最上面貼上 Apps Script 網址）';
+csize();
+const begin=()=>(document.fonts?document.fonts.ready:Promise.resolve()).then(coverStart);
+if(cimg.complete&&cimg.naturalWidth)begin();else{cimg.addEventListener('load',begin,{once:true});cimg.addEventListener('error',()=>{clogo.classList.add('on');ctitle.classList.add('on');gf.classList.add('on');raf=requestAnimationFrame(cframe)},{once:true})}
+
 }
 </script>
 </body>
