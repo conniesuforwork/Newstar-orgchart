@@ -573,11 +573,41 @@ function renderDesc(){
  const draw=()=>{$('ab').innerHTML=`<p class="lbl">每個職稱的預設工作內容，每點一行。人員頁有另外填工作內容的人，以人員頁為準。</p>
   ${rows.map((r,i)=>`<div class="dr"><input data-i="${i}" data-k="t" value="${esc(r.t)}" placeholder="職稱"><textarea data-i="${i}" data-k="d" placeholder="工作內容">${esc(r.d)}</textarea><button class="btn warn" data-del="${i}" aria-label="刪除">刪除</button></div>`).join('')}
   <div class="bar"><button class="btn" id="dadd">＋ 新增職稱</button><button class="btn pri" id="dsave">儲存職務說明</button></div>`;
+  $('ab').insertAdjacentHTML('afterbegin',`<div class="bar" style="padding:14px;border:1px dashed rgba(230,203,142,.4);border-radius:12px"><label class="btn pri" style="display:inline-flex;align-items:center;margin:0">匯入 JD 檔（Excel）<input type="file" id="jdf" accept=".xlsx,.xls,.csv" hidden></label><span class="lbl" style="margin:0">選好檔案會先列出對應結果，確認後一次寫入；同職稱會被取代，其他保留</span></div><div id="jdp"></div>`);
+  $('jdf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importJD(f,rows,draw)};
   $('ab').oninput=e=>{const x=e.target;if(x.dataset.i)rows[x.dataset.i][x.dataset.k]=x.value};
   $('ab').onclick=e=>{const d=e.target.closest('[data-del]');if(d){rows.splice(+d.dataset.del,1);draw()}};
   $('dadd').onclick=()=>{rows.push({t:'',d:''});draw()};
   $('dsave').onclick=()=>adminCall({action:'saveTable',sheet:'職務說明',rows:rows.filter(r=>r.t.trim()).map(r=>({'職稱':r.t,'工作內容':r.d}))},'職務說明已儲存');};
  draw();
+}
+let XLSXP=null;
+function loadXLSX(){return XLSXP||(XLSXP=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>ok(window.XLSX);sc.onerror=()=>{XLSXP=null;no()};document.head.appendChild(sc)}))}
+function matchTitle(raw){
+ const known=[...new Set(ALL.map(p=>p.title).concat(Object.keys(DESC)).filter(Boolean))],ALIAS={HRBP:'人資'};
+ const c=[raw,raw.replace(/[（(](.*?)[）)]/g,' $1').replace(/\s+/g,' ').trim(),raw.replace(/[（(].*?[）)]/g,'').trim(),ALIAS[raw]];
+ return c.find(x=>x&&known.includes(x))||raw}
+async function importJD(file,rows,draw){
+ let X;try{X=await loadXLSX()}catch(e){toast('讀取 Excel 的工具載入失敗，請確認網路',1);return}
+ let aoa;try{const wb=X.read(await file.arrayBuffer(),{type:'array'});aoa=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})}catch(e){toast('讀不到這個檔案',1);return}
+ const hi=aoa.findIndex(r=>r.some(c=>/職位|職稱/.test(c))&&r.some(c=>/工作內容|職責|內容/.test(c)));
+ if(hi<0){toast('找不到「職位」和「工作內容」欄位',1);return}
+ const H=aoa[hi].map(String),tc=H.findIndex(c=>/職位|職稱/.test(c)),dc=H.findIndex(c=>/工作內容|職責|內容/.test(c));
+ const items=aoa.slice(hi+1).map(r=>({raw:String(r[tc]).trim(),d:String(r[dc]).split(/\r?\n/).map(x=>x.replace(/^\s*(?:[•·‧\-]+\s*|\(?\d{1,2}[.、)）]\s*)/,'').trim()).filter(Boolean).join('\n')})).filter(x=>x.raw&&x.d)
+  .map(x=>({...x,t:matchTitle(x.raw)}));
+ if(!items.length){toast('檔案裡沒有可匯入的內容',1);return}
+ const known=new Set(ALL.map(p=>p.title));
+ $('jdp').innerHTML=`<div style="margin:6px 0 18px;padding:14px;border:1px solid rgba(230,203,142,.4);border-radius:12px"><h3 style="margin:0 0 8px;color:var(--gold)">匯入預覽：${items.length} 個職位</h3>
+  <table class="tbl"><thead><tr><th>JD 職位</th><th>寫入職稱（可修改）</th><th>點數</th><th>狀態</th></tr></thead><tbody>
+  ${items.map((x,i)=>`<tr><td>${esc(x.raw)}</td><td><input data-j="${i}" value="${esc(x.t)}" style="width:100%"></td><td>${x.d.split('\n').length}</td><td>${known.has(x.t)?'<span class="st 在職">對應到人員</span>':'<span class="st 暫待">目前沒人用這個職稱</span>'}</td></tr>`).join('')}
+  </tbody></table><div class="bar" style="margin-top:12px"><button class="btn pri" id="jdok">確定匯入並儲存</button><button class="btn" id="jdno">取消</button></div></div>`;
+ $('jdp').oninput=e=>{const x=e.target;if(x.dataset.j)items[x.dataset.j].t=x.value.trim()};
+ $('jdno').onclick=()=>$('jdp').innerHTML='';
+ $('jdok').onclick=async()=>{
+  for(const x of items){if(!x.t)continue;const r=rows.find(y=>y.t===x.t);if(r)r.d=x.d;else rows.push({t:x.t,d:x.d})}
+  $('jdok').disabled=true;$('jdok').textContent='儲存中…';
+  const ok=await adminCall({action:'saveTable',sheet:'職務說明',rows:rows.filter(r=>r.t.trim()).map(r=>({'職稱':r.t,'工作內容':r.d}))},`已匯入 ${items.length} 個職位的 JD`);
+  if(ok)renderDesc();else{$('jdok').disabled=false;$('jdok').textContent='確定匯入並儲存'}};
 }
 function renderSites(){
  const rows=AD.siteRows.map(r=>({k:r['據點'],tag:r['標籤'],c:r['深色']||'#555555',g:r['光色']||'#cccccc'}));
