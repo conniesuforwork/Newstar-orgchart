@@ -140,6 +140,17 @@ svg text{font-family:"Noto Sans TC",sans-serif}
 #toast.on{display:block}#toast.err{border-color:#e08070;color:#f0a08c}
 .cardedit{margin-top:16px;width:100%}
 @media(max-width:600px){.dr,.sr{grid-template-columns:1fr}.tbl .hm{display:none}}
+#crop{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.78);display:none;place-items:center;padding:16px}
+#crop.on{display:grid}
+.cbox{background:#0f1017;border:1px solid rgba(230,203,142,.4);border-radius:18px;padding:20px 22px;max-width:96vw;max-height:94vh;overflow:auto}
+.cbox h3{font:900 22px "Noto Serif TC",serif;color:var(--gold);margin:0 0 4px}
+.crow{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;margin:12px 0}
+#cst{width:300px;height:375px;border-radius:12px;border:2px solid var(--gold);touch-action:none;cursor:grab;background:#1a1b22;display:block}
+#cst:active{cursor:grabbing}
+.cprev{display:flex;flex-direction:column;gap:6px}
+#cp1{width:112px;height:140px;border-radius:12px;border:1px solid #555}
+#cp2{width:72px;height:72px;border-radius:50%;border:1px solid #555}
+#czoom{width:100%;accent-color:#e6cb8e;min-height:0}
 </style>
 </head>
 <body>
@@ -152,6 +163,12 @@ svg text{font-family:"Noto Sans TC",sans-serif}
 <div id="adm"><div class="ah"><h2>管理後台</h2><div class="tabs" id="atabs"></div><button class="btn" id="aclose">回到組織圖</button></div><div class="ab" id="ab"></div></div>
 <div id="ed" role="dialog" aria-modal="true"><div id="edb"></div><div class="edf" id="edf"></div></div>
 <div id="toast" role="status"></div>
+<div id="crop" role="dialog" aria-modal="true" aria-label="調整照片"><div class="cbox">
+ <h3>調整照片位置</h3><span class="lbl">拖曳照片移動位置；用滑桿、滑鼠滾輪或雙指縮放</span>
+ <div class="crow"><canvas id="cst"></canvas><div class="cprev"><span class="lbl">名片</span><canvas id="cp1"></canvas><span class="lbl" style="margin-top:8px">組織圖</span><canvas id="cp2"></canvas></div></div>
+ <label class="lbl" style="display:block">縮放<input type="range" id="czoom" min="50" max="400" value="100"></label>
+ <div class="bar" style="margin:12px 0 0"><button class="btn pri" id="cok" type="button">確定</button><button class="btn" id="cre" type="button">重選照片</button><button class="btn" id="ccancel" type="button">取消</button></div>
+</div></div>
 <div id="cover"><canvas id="cv"></canvas><div id="cui">
  <div class="clogo" id="clogo"><img id="cimg" alt="欣莘醫美集團"></div>
  <div class="ctitle" id="ctitle"><h2>組織圖</h2><p>ORGANIZATION CHART</p></div>
@@ -386,6 +403,7 @@ ov.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&+g.d
 ds.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g&&by[g.dataset.id])openCard(by[g.dataset.id])});
 mask.addEventListener('click',closeCard);$('cx').addEventListener('click',closeCard);
 addEventListener('keydown',e=>{if(!started||coverOn||e.target.closest('input,textarea,select'))return;
+ if($('crop').classList.contains('on')){if(e.key==='Escape')closeCrop();return}
  if($('ed').classList.contains('on')){if(e.key==='Escape')closeEd();return}
  if($('adm').classList.contains('on')){if(e.key==='Escape')closeAdmin();return}
  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
@@ -504,7 +522,7 @@ function editPerson(p,isVacancy){
  const opt=(v,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(v||'（無）')}</option>`;
  $('edb').innerHTML=`<h2 style="font:900 24px 'Noto Serif TC',serif;color:var(--gold);margin:0 0 16px">${isNew?(isVacancy?'新增暫待職位':'新增人員'):'編輯：'+esc(p.vac?'暫待職位':p.rawName)}</h2>
   <div class="phr">${!p.vac&&PHOTO[p.id]?`<img id="php" src="${PHOTO[p.id]}" alt="">`:`<span class="ph0" id="php"></span>`}
-   <div><label class="btn" style="display:inline-flex;align-items:center;margin:0">選擇照片<input type="file" id="phf" accept="image/*" hidden></label><div class="lbl" style="margin-top:6px">會自動縮小，存到雲端硬碟，檔名用員工編號</div></div></div>
+   <div><div class="bar" style="margin:0"><label class="btn" style="display:inline-flex;align-items:center;margin:0">選擇照片<input type="file" id="phf" accept="image/*" hidden></label>${!p.vac&&PHOTO[p.id]?'<button class="btn" id="phadj" type="button">調整目前照片</button>':''}</div><div class="lbl" style="margin-top:6px">選好會先跳出調整視窗；按儲存才會上傳</div></div></div>
   <div class="grid2">
    <label><span class="lbl">員工編號</span><input id="f_id" value="${esc(p.rawId||'')}"></label>
    <label><span class="lbl">姓名${isVacancy||p.status==='暫待'?'（暫待可空白）':''}</span><input id="f_name" value="${esc(p.rawName||'')}"></label>
@@ -525,7 +543,8 @@ function editPerson(p,isVacancy){
   <datalist id="dl_t">${titles.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><datalist id="dl_d">${depts.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><datalist id="dl_g">${groups.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`;
  $('edf').innerHTML=`<button class="btn pri" id="esave">儲存</button><button class="btn" id="ecancel">取消</button>${!isNew?(p.status==='離職'?'<button class="btn" id="eback">恢復在職</button>':'<button class="btn warn" id="egone">標記離職</button>'):''}`;
  $('ed').classList.add('on');
- $('phf').onchange=e=>{const f=e.target.files[0];if(!f)return;resizeImg(f).then(u=>{NEWPHOTO=u;$('php').outerHTML=`<img id="php" src="${u}" alt="">`}).catch(()=>toast('讀不到這張照片',1))};
+ $('phf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;resizeImg(f,1600).then(openCrop).catch(()=>toast('讀不到這張照片',1))};
+ if($('phadj'))$('phadj').onclick=()=>openCrop(PHOTO[p.id]);
  $('f_title').onchange=()=>{$('f_desc').placeholder=(DESC[$('f_title').value]||[]).join('\n')};
  $('ecancel').onclick=closeEd;
  $('esave').onclick=()=>savePerson();
@@ -533,8 +552,8 @@ function editPerson(p,isVacancy){
  if($('eback'))$('eback').onclick=()=>{$('f_status').value='在職';savePerson('已恢復在職')};
 }
 function closeEd(){$('ed').classList.remove('on');EDIT=null;NEWPHOTO=null}
-function resizeImg(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{
- const M=480,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+function resizeImg(file,MX){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{
+ const M=MX||480,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};im.src=fr.result};fr.readAsDataURL(file)})}
 async function savePerson(okMsg){
  const v=id=>$(id).value.trim(),p=EDIT||{};
@@ -584,6 +603,40 @@ function renderConf(){
   if(!conf['存取代碼']||!conf['管理代碼']){toast('兩組代碼都不能空白',1);return}
   const r=await adminCall({action:'saveConf',conf},'設定已儲存');if(r){CODE=conf['管理代碼'];try{sessionStorage.setItem('orgcode',CODE)}catch(e){}}};
 }
+
+/* ---------- 照片裁切 ---------- */
+const CF={w:300,h:375};let CR=null;const ptrs=new Map();
+function setupCv(c,w,h){const d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return x}
+function openCrop(src){const im=new Image();im.onload=()=>{const cover=Math.max(CF.w/im.width,CF.h/im.height);
+ CR={im,cover,s:cover,x:(CF.w-im.width*cover)/2,y:(CF.h-im.height*cover)/2};$('czoom').value=100;$('crop').classList.add('on');drawCrop()};
+ im.onerror=()=>toast('讀不到這張照片',1);im.src=src}
+function closeCrop(){$('crop').classList.remove('on');CR=null;ptrs.clear()}
+function paint(x,W,H,dy=0){const k=W/CF.w;x.fillStyle='#1a1b22';x.fillRect(0,0,W,H);x.drawImage(CR.im,CR.x*k,(CR.y-dy)*k,CR.im.width*CR.s*k,CR.im.height*CR.s*k)}
+function drawCrop(){if(!CR)return;
+ const a=setupCv($('cst'),CF.w,CF.h);paint(a,CF.w,CF.h);
+ a.strokeStyle='rgba(255,255,255,.35)';a.setLineDash([4,6]);a.beginPath();a.arc(CF.w/2,CF.h/2,CF.w/2,0,6.283);a.stroke();
+ paint(setupCv($('cp1'),112,140),112,140);
+ paint(setupCv($('cp2'),72,72),72,72,(CF.h-CF.w)/2)}
+function clampCrop(){const w=CR.im.width*CR.s,h=CR.im.height*CR.s;
+ if(w>=CF.w)CR.x=Math.min(0,Math.max(CF.w-w,CR.x));else CR.x=(CF.w-w)/2;
+ if(h>=CF.h)CR.y=Math.min(0,Math.max(CF.h-h,CR.y));else CR.y=(CF.h-h)/2}
+function zoomTo(ns,cx=CF.w/2,cy=CF.h/2){const min=CR.cover*.5,max=CR.cover*4;ns=Math.min(max,Math.max(min,ns));
+ CR.x=cx-(cx-CR.x)*ns/CR.s;CR.y=cy-(cy-CR.y)*ns/CR.s;CR.s=ns;clampCrop();$('czoom').value=Math.round(ns/CR.cover*100);drawCrop()}
+const cst=$('cst');
+const local=e=>{const r=cst.getBoundingClientRect();return [(e.clientX-r.left)*CF.w/r.width,(e.clientY-r.top)*CF.h/r.height]};
+cst.addEventListener('pointerdown',e=>{if(!CR)return;cst.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,local(e))});
+cst.addEventListener('pointermove',e=>{if(!CR||!ptrs.has(e.pointerId))return;const p=local(e),o=ptrs.get(e.pointerId);
+ if(ptrs.size===1){CR.x+=p[0]-o[0];CR.y+=p[1]-o[1];clampCrop();drawCrop()}
+ else if(ptrs.size===2){const q=[...ptrs.entries()].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(p[0]-q[0],p[1]-q[1]);
+  if(d0>0)zoomTo(CR.s*d1/d0,(p[0]+q[0])/2,(p[1]+q[1])/2)}
+ ptrs.set(e.pointerId,p)});
+['pointerup','pointercancel'].forEach(t=>cst.addEventListener(t,e=>ptrs.delete(e.pointerId)));
+cst.addEventListener('wheel',e=>{if(!CR)return;e.preventDefault();const p=local(e);zoomTo(CR.s*(e.deltaY<0?1.08:1/1.08),p[0],p[1])},{passive:false});
+$('czoom').oninput=e=>{if(CR)zoomTo(CR.cover*e.target.value/100)};
+$('ccancel').onclick=closeCrop;
+$('cre').onclick=()=>{closeCrop();$('phf')&&$('phf').click()};
+$('cok').onclick=()=>{if(!CR)return;const c=document.createElement('canvas');c.width=480;c.height=600;const x=c.getContext('2d');paint(x,480,600);
+ NEWPHOTO=c.toDataURL('image/jpeg',.88);closeCrop();if($('php'))$('php').outerHTML=`<img id="php" src="${NEWPHOTO}" alt="">`;toast('照片已調整，記得按儲存')};
 
 /* ---------- 啟動 ---------- */
 $('gf').addEventListener('submit',e=>{e.preventDefault();const c=$('gc').value.trim();if(c&&!$('gb').disabled)enter(c)});
