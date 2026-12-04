@@ -383,7 +383,7 @@ function openCard(p){
   <dl>${p.dept&&p.dept!=='核心'?`<dt>部門</dt><dd>${esc(p.dept)}</dd>`:''}${p.sites&&p.sites.length?`<dt>院區</dt><dd>${esc(p.sites.join('、'))}</dd>`:''}${p.date?`<dt>到職日</dt><dd>${esc(p.date)}</dd>`:''}${p.boss?`<dt>直屬主管</dt><dd>${bossTxt}</dd>`:''}${p.vac?'<dt>狀態</dt><dd>職位招募中</dd>':''}${notes?`<dt>備註</dt><dd>${notes}</dd>`:''}</dl>
   ${d.length?`<h3>工作內容</h3><ul>${d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${ADMIN?`<button class="btn pri cardedit" id="cedit">編輯這個人</button>`:''}`;
  card.classList.add('on');mask.classList.add('on');
- if(ADMIN)$('cedit').onclick=()=>{closeCard();editPerson(ALL.find(x=>x.id===p.id)||p)};
+ if(ADMIN)$('cedit').onclick=async()=>{const id=p.id;$('cedit').disabled=true;$('cedit').textContent='讀取最新資料…';await refresh();closeCard();editPerson(ALL.find(x=>x.id===id)||p)};
 }
 
 /* ---------- 導覽 ---------- */
@@ -477,7 +477,8 @@ async function adminCall(body,okMsg){
   applyData(r.data);if(okMsg)toast(okMsg);return r}
  catch(e){toast('連線失敗，請再試一次',1);return null}
 }
-function openAdmin(){closeCard();$('adm').classList.add('on');renderTab()}
+async function refresh(){try{const r=await api({code:CODE},2);if(r&&r.ok){ADMIN=!!r.admin;applyData(r.data)}}catch(e){}}
+async function openAdmin(){closeCard();$('adm').classList.add('on');$('ab').innerHTML='<p class="lbl">讀取最新資料…</p>';await refresh();renderTab()}
 function closeAdmin(){$('adm').classList.remove('on')}
 $('aclose').onclick=closeAdmin;
 const TABS=[['people','人員'],['desc','職務說明'],['sites','據點'],['conf','設定']];
@@ -485,7 +486,7 @@ function renderTab(){
  $('atabs').innerHTML=TABS.map(([k,t])=>`<button class="btn${TAB===k?' on':''}" data-t="${k}">${t}</button>`).join('');
  ({people:renderPeople,desc:renderDesc,sites:renderSites,conf:renderConf})[TAB]();
 }
-$('atabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){TAB=b.dataset.t;renderTab()}};
+$('atabs').onclick=async e=>{const b=e.target.closest('[data-t]');if(b){TAB=b.dataset.t;$('ab').innerHTML='<p class="lbl">讀取最新資料…</p>';await refresh();renderTab()}};
 const bossName=id=>{const b=ALL.find(p=>p.id===id);return b?(b.vac?'暫待':b.name)+(b.title&&b.name!==b.title?'（'+b.title+'）':''):(id||'')};
 const thumb=p=>PHOTO[p.id]?`<img class="th" src="${PHOTO[p.id]}" alt="">`:`<span class="th"></span>`;
 function renderPeople(){
@@ -542,7 +543,7 @@ function editPerson(p,isVacancy){
   <label><span class="lbl">備註</span><input id="f_note" value="${esc(p.note||'')}"></label>
   <datalist id="dl_t">${titles.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><datalist id="dl_d">${depts.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><datalist id="dl_g">${groups.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`;
  $('edf').innerHTML=`<button class="btn pri" id="esave">儲存</button><button class="btn" id="ecancel">取消</button>${!isNew?(p.status==='離職'?'<button class="btn" id="eback">恢復在職</button>':'<button class="btn warn" id="egone">標記離職</button>'):''}`;
- $('ed').classList.add('on');
+ $('ed').classList.add('on');INIT=collectForm();
  $('phf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;resizeImg(f,1600).then(openCrop).catch(()=>toast('讀不到這張照片',1))};
  if($('phadj'))$('phadj').onclick=()=>openCrop(PHOTO[p.id]);
  $('f_title').onchange=()=>{$('f_desc').placeholder=(DESC[$('f_title').value]||[]).join('\n')};
@@ -555,13 +556,18 @@ function closeEd(){$('ed').classList.remove('on');EDIT=null;NEWPHOTO=null}
 function resizeImg(file,MX){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{
  const M=MX||480,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};im.src=fr.result};fr.readAsDataURL(file)})}
+let INIT=null;
+function collectForm(){const v=id=>$(id).value.trim();
+ return {id:v('f_id'),name:v('f_name'),nick:v('f_nick'),title:v('f_title'),dept:v('f_dept'),group:v('f_group'),boss:$('f_boss').value,status:$('f_status').value,
+  date:v('f_date').replace(/-/g,'/'),order:v('f_order'),acting:$('f_acting').value,lead:$('f_lead').checked?'是':'',
+  site:[...$('f_sites').querySelectorAll('input:checked')].map(x=>x.value).join(','),desc:$('f_desc').value.trim(),note:v('f_note')}}
 async function savePerson(okMsg){
- const v=id=>$(id).value.trim(),p=EDIT||{};
- const sites=[...$('f_sites').querySelectorAll('input:checked')].map(x=>x.value);
- const f={id:v('f_id'),name:v('f_name'),nick:v('f_nick'),title:v('f_title'),dept:v('f_dept'),group:v('f_group'),boss:$('f_boss').value,status:$('f_status').value,
-  date:v('f_date').replace(/-/g,'/'),order:v('f_order'),acting:$('f_acting').value,lead:$('f_lead').checked?'是':'',site:sites.join(','),desc:$('f_desc').value.trim(),note:v('f_note')};
- if(!f.name&&f.status!=='暫待'){toast('請填姓名，或把狀態設成「暫待」',1);return}
- if(NEWPHOTO&&!f.id){toast('要上傳照片，請先填員工編號',1);return}
+ const p=EDIT||{},all=collectForm(),isNew=!p._r;
+ // 只送出有改動的欄位，避免用舊畫面蓋掉試算表裡別處改過的資料
+ const f={name:all.name,status:all.status};
+ Object.keys(all).forEach(k=>{if(isNew||!INIT||all[k]!==INIT[k])f[k]=all[k]});
+ if(!all.name&&all.status!=='暫待'){toast('請填姓名，或把狀態設成「暫待」',1);return}
+ if(NEWPHOTO&&!all.id){toast('要上傳照片，請先填員工編號',1);return}
  $('esave').disabled=true;$('esave').textContent='儲存中…';
  const r=await adminCall({action:'savePerson',person:{_r:p._r||0,origId:p.rawId||'',f}});
  if(r&&NEWPHOTO){const u=NEWPHOTO,r2=await adminCall({action:'uploadPhoto',id:r.id,dataUrl:u});if(r2)PHOTO[r.id]=u}
