@@ -164,9 +164,9 @@ svg text{font-family:"Noto Sans TC",sans-serif}
 <div id="ed" role="dialog" aria-modal="true"><div id="edb"></div><div class="edf" id="edf"></div></div>
 <div id="toast" role="status"></div>
 <div id="crop" role="dialog" aria-modal="true" aria-label="調整照片"><div class="cbox">
- <h3>調整照片位置</h3><span class="lbl">拖曳照片移動位置；用滑桿、滑鼠滾輪或雙指放大。照片一定會填滿框，不會出現黑邊</span>
+ <h3>調整照片位置</h3><span class="lbl">拖曳照片移動位置；用滑桿、滑鼠滾輪或雙指放大。虛線圓圈是組織圖小頭像的範圍，把臉放進圓圈裡；縮小時周圍會用照片模糊延伸補滿</span>
  <div class="crow"><canvas id="cst"></canvas><div class="cprev"><span class="lbl">名片</span><canvas id="cp1"></canvas><span class="lbl" style="margin-top:8px">組織圖</span><canvas id="cp2"></canvas></div></div>
- <label class="lbl" style="display:block">縮放<input type="range" id="czoom" min="100" max="500" value="100"></label>
+ <label class="lbl" style="display:block">縮放<input type="range" id="czoom" min="40" max="500" value="100"></label>
  <div class="bar" style="margin:12px 0 0"><button class="btn pri" id="cok" type="button">確定</button><button class="btn" id="cre" type="button">重選照片</button><button class="btn" id="ccancel" type="button">取消</button></div>
 </div></div>
 <div id="cover"><canvas id="cv"></canvas><div id="cui">
@@ -258,7 +258,7 @@ function avatar(cx,cy,r,col,p){
  const id='av'+(++AV);
  if(p.vac)return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-dasharray="4 4"/><text x="${cx}" y="${cy+r*.35}" text-anchor="middle" font-size="${r}" fill="${col}">?</text>`;
  const ph=PHOTO[p.id];
- const inner=ph?`<image href="${ph}" x="${cx-r}" y="${cy-r}" width="${r*2}" height="${r*2}" preserveAspectRatio="xMidYMid slice"/>`
+ const inner=ph?`<image href="${ph}" x="${cx-r}" y="${cy-r}" width="${r*2}" height="${r*2}" preserveAspectRatio="xMidYMin slice"/>`
   :`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2a2c36"/><circle cx="${cx}" cy="${cy-r*.2}" r="${r*.36}" fill="#8f8a80"/><ellipse cx="${cx}" cy="${cy+r*.78}" rx="${r*.66}" ry="${r*.5}" fill="#8f8a80"/>`;
  return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><g clip-path="url(#${id})">${inner}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="1.5"/>`;
 }
@@ -647,16 +647,30 @@ function openCrop(src){const im=new Image();im.onload=()=>{const cover=Math.max(
  CR={im,cover,s:cover,x:(CF.w-im.width*cover)/2,y:(CF.h-im.height*cover)/2};$('czoom').value=100;$('crop').classList.add('on');drawCrop()};
  im.onerror=()=>toast('讀不到這張照片',1);im.src=src}
 function closeCrop(){$('crop').classList.remove('on');CR=null;ptrs.clear()}
-function paint(x,W,H,dy=0){const k=W/CF.w;x.fillStyle='#1a1b22';x.fillRect(0,0,W,H);x.drawImage(CR.im,CR.x*k,(CR.y-dy)*k,CR.im.width*CR.s*k,CR.im.height*CR.s*k)}
+const SM={};
+function small(px){const im=CR.im;if(SM.im!==im){for(const k in SM)delete SM[k];SM.im=im}
+ if(!SM[px]){const c=document.createElement('canvas'),k=px/Math.max(im.width,im.height);c.width=Math.max(2,Math.round(im.width*k));c.height=Math.max(2,Math.round(im.height*k));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);SM[px]=c}return SM[px]}
+function paint(x,W,H,dy=0){
+ const k=W/CF.w,w=CR.im.width*CR.s,h=CR.im.height*CR.s;
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.fillStyle='#1a1b22';x.fillRect(0,0,W,H);
+ const gL=CR.x>.5,gT=CR.y>.5,gR=CR.x+w<CF.w-.5,gB=CR.y+h<CF.h-.5;
+ if(!(gL||gT||gR||gB)){x.drawImage(CR.im,CR.x*k,(CR.y-dy)*k,w*k,h*k);return}
+ // 空出來的地方：用同一張照片模糊放大當背景，照片邊緣再柔和淡出，看不出接縫
+ const cs=Math.max(CF.w/CR.im.width,CF.h/CR.im.height)*1.25,bw=CR.im.width*cs,bh=CR.im.height*cs,cx=CR.x+w/2,cy=CR.y+h/2;
+ x.drawImage(small(14),(cx-bw/2)*k,(cy-bh/2-dy)*k,bw*k,bh*k);
+ const pw=Math.max(1,Math.round(w*k)),ph=Math.max(1,Math.round(h*k)),o=document.createElement('canvas');o.width=pw;o.height=ph;
+ const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(CR.im,0,0,pw,ph);g.globalCompositeOperation='destination-in';
+ const f=Math.min(pw,ph)*.14,fade=(x0,y0,x1,y1)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=gr;g.fillRect(0,0,pw,ph)};
+ if(gL)fade(0,0,f,0);if(gR)fade(pw,0,pw-f,0);if(gT)fade(0,0,0,f);if(gB)fade(0,ph,0,ph-f);
+ x.drawImage(o,CR.x*k,(CR.y-dy)*k)}
 function drawCrop(){if(!CR)return;
  const a=setupCv($('cst'),CF.w,CF.h);paint(a,CF.w,CF.h);
- a.strokeStyle='rgba(255,255,255,.35)';a.setLineDash([4,6]);a.beginPath();a.arc(CF.w/2,CF.h/2,CF.w/2,0,6.283);a.stroke();
+ a.strokeStyle='rgba(255,255,255,.35)';a.setLineDash([4,6]);a.beginPath();a.arc(CF.w/2,CF.w/2,CF.w/2,0,6.283);a.stroke();
  paint(setupCv($('cp1'),112,140),112,140);
- paint(setupCv($('cp2'),72,72),72,72,(CF.h-CF.w)/2)}
-function clampCrop(){const w=CR.im.width*CR.s,h=CR.im.height*CR.s;
- if(w>=CF.w)CR.x=Math.min(0,Math.max(CF.w-w,CR.x));else CR.x=(CF.w-w)/2;
- if(h>=CF.h)CR.y=Math.min(0,Math.max(CF.h-h,CR.y));else CR.y=(CF.h-h)/2}
-function zoomTo(ns,cx=CF.w/2,cy=CF.h/2){const min=CR.cover,max=CR.cover*5;ns=Math.min(max,Math.max(min,ns));
+ paint(setupCv($('cp2'),72,72),72,72,0)}
+function clampCrop(){const w=CR.im.width*CR.s,h=CR.im.height*CR.s,lim=(v,a,b)=>Math.min(Math.max(v,Math.min(a,b)),Math.max(a,b));
+ CR.x=lim(CR.x,0,CF.w-w);CR.y=lim(CR.y,0,CF.h-h)}
+function zoomTo(ns,cx=CF.w/2,cy=CF.h/2){const min=CR.cover*.4,max=CR.cover*5;ns=Math.min(max,Math.max(min,ns));
  CR.x=cx-(cx-CR.x)*ns/CR.s;CR.y=cy-(cy-CR.y)*ns/CR.s;CR.s=ns;clampCrop();$('czoom').value=Math.round(ns/CR.cover*100);drawCrop()}
 const cst=$('cst');
 const local=e=>{const r=cst.getBoundingClientRect();return [(e.clientX-r.left)*CF.w/r.width,(e.clientY-r.top)*CF.h/r.height]};
