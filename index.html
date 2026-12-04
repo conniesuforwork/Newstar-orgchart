@@ -145,7 +145,7 @@ svg text{font-family:"Noto Sans TC",sans-serif}
 .cbox{background:#0f1017;border:1px solid rgba(230,203,142,.4);border-radius:18px;padding:20px 22px;max-width:96vw;max-height:94vh;overflow:auto}
 .cbox h3{font:900 22px "Noto Serif TC",serif;color:var(--gold);margin:0 0 4px}
 .crow{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;margin:12px 0}
-#cst{width:300px;height:375px;border-radius:12px;border:2px solid var(--gold);touch-action:none;cursor:grab;background:#1a1b22;display:block}
+#cst{width:min(360px,78vw);aspect-ratio:4/5;height:auto;border-radius:12px;border:2px solid var(--gold);touch-action:none;cursor:grab;background:#1a1b22;display:block}
 #cst:active{cursor:grabbing}
 .cprev{display:flex;flex-direction:column;gap:6px}
 #cp1{width:112px;height:140px;border-radius:12px;border:1px solid #555}
@@ -164,9 +164,9 @@ svg text{font-family:"Noto Sans TC",sans-serif}
 <div id="ed" role="dialog" aria-modal="true"><div id="edb"></div><div class="edf" id="edf"></div></div>
 <div id="toast" role="status"></div>
 <div id="crop" role="dialog" aria-modal="true" aria-label="調整照片"><div class="cbox">
- <h3>調整照片位置</h3><span class="lbl">拖曳照片移動位置；用滑桿、滑鼠滾輪或雙指縮放</span>
+ <h3>調整照片位置</h3><span class="lbl">拖曳照片移動位置；用滑桿、滑鼠滾輪或雙指放大。照片一定會填滿框，不會出現黑邊</span>
  <div class="crow"><canvas id="cst"></canvas><div class="cprev"><span class="lbl">名片</span><canvas id="cp1"></canvas><span class="lbl" style="margin-top:8px">組織圖</span><canvas id="cp2"></canvas></div></div>
- <label class="lbl" style="display:block">縮放<input type="range" id="czoom" min="50" max="400" value="100"></label>
+ <label class="lbl" style="display:block">縮放<input type="range" id="czoom" min="100" max="500" value="100"></label>
  <div class="bar" style="margin:12px 0 0"><button class="btn pri" id="cok" type="button">確定</button><button class="btn" id="cre" type="button">重選照片</button><button class="btn" id="ccancel" type="button">取消</button></div>
 </div></div>
 <div id="cover"><canvas id="cv"></canvas><div id="cui">
@@ -641,7 +641,7 @@ function renderConf(){
 }
 
 /* ---------- 照片裁切 ---------- */
-const CF={w:300,h:375};let CR=null;const ptrs=new Map();
+const CF={w:360,h:450};let CR=null;const ptrs=new Map();
 function setupCv(c,w,h){const d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return x}
 function openCrop(src){const im=new Image();im.onload=()=>{const cover=Math.max(CF.w/im.width,CF.h/im.height);
  CR={im,cover,s:cover,x:(CF.w-im.width*cover)/2,y:(CF.h-im.height*cover)/2};$('czoom').value=100;$('crop').classList.add('on');drawCrop()};
@@ -656,7 +656,7 @@ function drawCrop(){if(!CR)return;
 function clampCrop(){const w=CR.im.width*CR.s,h=CR.im.height*CR.s;
  if(w>=CF.w)CR.x=Math.min(0,Math.max(CF.w-w,CR.x));else CR.x=(CF.w-w)/2;
  if(h>=CF.h)CR.y=Math.min(0,Math.max(CF.h-h,CR.y));else CR.y=(CF.h-h)/2}
-function zoomTo(ns,cx=CF.w/2,cy=CF.h/2){const min=CR.cover*.5,max=CR.cover*4;ns=Math.min(max,Math.max(min,ns));
+function zoomTo(ns,cx=CF.w/2,cy=CF.h/2){const min=CR.cover,max=CR.cover*5;ns=Math.min(max,Math.max(min,ns));
  CR.x=cx-(cx-CR.x)*ns/CR.s;CR.y=cy-(cy-CR.y)*ns/CR.s;CR.s=ns;clampCrop();$('czoom').value=Math.round(ns/CR.cover*100);drawCrop()}
 const cst=$('cst');
 const local=e=>{const r=cst.getBoundingClientRect();return [(e.clientX-r.left)*CF.w/r.width,(e.clientY-r.top)*CF.h/r.height]};
