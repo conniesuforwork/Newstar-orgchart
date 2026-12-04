@@ -164,9 +164,9 @@ svg text{font-family:"Noto Sans TC",sans-serif}
 <div id="ed" role="dialog" aria-modal="true"><div id="edb"></div><div class="edf" id="edf"></div></div>
 <div id="toast" role="status"></div>
 <div id="crop" role="dialog" aria-modal="true" aria-label="調整照片"><div class="cbox">
- <h3>調整照片位置</h3><span class="lbl">拖曳照片移動位置；用滑桿、滑鼠滾輪或雙指放大。虛線圓圈是組織圖小頭像的範圍，把臉放進圓圈裡；縮小時周圍會用照片模糊延伸補滿</span>
- <div class="crow"><canvas id="cst"></canvas><div class="cprev"><span class="lbl">名片</span><canvas id="cp1"></canvas><span class="lbl" style="margin-top:8px">組織圖</span><canvas id="cp2"></canvas></div></div>
- <label class="lbl" style="display:block">縮放<input type="range" id="czoom" min="40" max="500" value="100"></label>
+ <h3>調整照片位置</h3><span class="lbl">拖曳照片移動位置；用滑桿、滑鼠滾輪或雙指放大。「調整照片」決定名片大頭照；「調整頭像圓框」只移動圓圈、照片不動，決定組織圖小頭像</span>
+ <div class="bar" style="margin:10px 0 0"><button class="btn on" id="cmP" type="button">調整照片</button><button class="btn" id="cmC" type="button">調整頭像圓框</button></div><div class="crow"><canvas id="cst"></canvas><div class="cprev"><span class="lbl">名片</span><canvas id="cp1"></canvas><span class="lbl" style="margin-top:8px">組織圖</span><canvas id="cp2"></canvas></div></div>
+ <label class="lbl" style="display:block"><span id="czl">照片縮放</span><input type="range" id="czoom" min="40" max="500" value="100"></label>
  <div class="bar" style="margin:12px 0 0"><button class="btn pri" id="cok" type="button">確定</button><button class="btn" id="cre" type="button">重選照片</button><button class="btn" id="ccancel" type="button">取消</button></div>
 </div></div>
 <div id="cover"><canvas id="cv"></canvas><div id="cui">
@@ -254,11 +254,13 @@ const pulse=(d,col,dur,beg,r=4)=>reduce?'':`<circle r="${r}" fill="${col}" filte
 const spin=(x,y,dur,dir=1)=>reduce?'':`<animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="${360*dir} ${x} ${y}" dur="${dur}s" repeatCount="indefinite"/>`;
 const orbit=(x,y,r,cnt,col,dur,vacN=0)=>{let s='';for(let i=0;i<cnt;i++){const a=i/cnt*Math.PI*2;s+=`<circle cx="${x+r*Math.cos(a)}" cy="${y+r*Math.sin(a)}" r="${i<cnt-vacN?3.2:2.6}" fill="${i<cnt-vacN?col:'none'}" stroke="${col}" stroke-width="1"/>`}return `<g>${s}${spin(x,y,dur)}</g>`};
 let AV=0;
+function avPos(p){const a=String(p.avatar||'').split(',').map(Number);return a.length===3&&a.every(n=>isFinite(n)&&n>0)?{cx:a[0],cy:a[1],d:a[2]}:{cx:50,cy:40,d:100}}
 function avatar(cx,cy,r,col,p){
  const id='av'+(++AV);
  if(p.vac)return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-dasharray="4 4"/><text x="${cx}" y="${cy+r*.35}" text-anchor="middle" font-size="${r}" fill="${col}">?</text>`;
  const ph=PHOTO[p.id];
- const inner=ph?`<image href="${ph}" x="${cx-r}" y="${cy-r}" width="${r*2}" height="${r*2}" preserveAspectRatio="xMidYMin slice"/>`
+ const A=avPos(p),iw=2*r/(A.d/100),ih=iw*1.25;
+ const inner=ph?`<image href="${ph}" x="${cx-A.cx/100*iw}" y="${cy-A.cy/100*ih}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMid slice"/>`
   :`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2a2c36"/><circle cx="${cx}" cy="${cy-r*.2}" r="${r*.36}" fill="#8f8a80"/><ellipse cx="${cx}" cy="${cy+r*.78}" rx="${r*.66}" ry="${r*.5}" fill="#8f8a80"/>`;
  return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><g clip-path="url(#${id})">${inner}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="1.5"/>`;
 }
@@ -540,12 +542,12 @@ function editPerson(p,isVacancy){
   </div>
   <span class="lbl">院區（跨店可複選，第一個勾的算人數）</span><div class="chk" id="f_sites">${SITES.map(s=>`<label><input type="checkbox" value="${esc(s.k)}"${(p.sites||[]).includes(s.k)?' checked':''} style="min-height:0;width:auto">${esc(s.k)}</label>`).join('')}</div>
   <label><span class="lbl">工作內容（每點一行；空白就用職務說明的預設）</span><textarea id="f_desc" placeholder="${esc(def)}">${esc(p.rawDesc||'')}</textarea></label>
-  <label><span class="lbl">備註</span><input id="f_note" value="${esc(p.note||'')}"></label>
+  <label><span class="lbl">備註</span><input id="f_note" value="${esc(p.note||'')}"></label><input type="hidden" id="f_avatar" value="${esc(p.avatar||'')}">
   <datalist id="dl_t">${titles.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><datalist id="dl_d">${depts.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><datalist id="dl_g">${groups.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`;
  $('edf').innerHTML=`<button class="btn pri" id="esave">儲存</button><button class="btn" id="ecancel">取消</button>${!isNew?(p.status==='離職'?'<button class="btn" id="eback">恢復在職</button>':'<button class="btn warn" id="egone">標記離職</button>'):''}`;
  $('ed').classList.add('on');INIT=collectForm();
- $('phf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;resizeImg(f,1600).then(openCrop).catch(()=>toast('讀不到這張照片',1))};
- if($('phadj'))$('phadj').onclick=()=>openCrop(PHOTO[p.id]);
+ $('phf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;resizeImg(f,1600).then(u=>openCrop(u,'',false)).catch(()=>toast('讀不到這張照片',1))};
+ if($('phadj'))$('phadj').onclick=()=>openCrop(PHOTO[p.id],$('f_avatar').value,true);
  $('f_title').onchange=()=>{$('f_desc').placeholder=(DESC[$('f_title').value]||[]).join('\n')};
  $('ecancel').onclick=closeEd;
  $('esave').onclick=()=>savePerson();
@@ -560,7 +562,7 @@ let INIT=null;
 function collectForm(){const v=id=>$(id).value.trim();
  return {id:v('f_id'),name:v('f_name'),nick:v('f_nick'),title:v('f_title'),dept:v('f_dept'),group:v('f_group'),boss:$('f_boss').value,status:$('f_status').value,
   date:v('f_date').replace(/-/g,'/'),order:v('f_order'),acting:$('f_acting').value,lead:$('f_lead').checked?'是':'',
-  site:[...$('f_sites').querySelectorAll('input:checked')].map(x=>x.value).join(','),desc:$('f_desc').value.trim(),note:v('f_note')}}
+  site:[...$('f_sites').querySelectorAll('input:checked')].map(x=>x.value).join(','),desc:$('f_desc').value.trim(),note:v('f_note'),avatar:$('f_avatar').value}}
 async function savePerson(okMsg){
  const p=EDIT||{},all=collectForm(),isNew=!p._r;
  // 只送出有改動的欄位，避免用舊畫面蓋掉試算表裡別處改過的資料
@@ -643,9 +645,20 @@ function renderConf(){
 /* ---------- 照片裁切 ---------- */
 const CF={w:360,h:450};let CR=null;const ptrs=new Map();
 function setupCv(c,w,h){const d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return x}
-function openCrop(src){const im=new Image();im.onload=()=>{const cover=Math.max(CF.w/im.width,CF.h/im.height);
- CR={im,cover,s:cover,x:(CF.w-im.width*cover)/2,y:(CF.h-im.height*cover)/2};$('czoom').value=100;$('crop').classList.add('on');drawCrop()};
+let CMODE='photo';
+function openCrop(src,av,existing){const im=new Image();im.onload=()=>{const cover=Math.max(CF.w/im.width,CF.h/im.height);
+ CR={im,cover,s:cover,x:(CF.w-im.width*cover)/2,y:(CF.h-im.height*cover)/2,c:avPos({avatar:av}),existing:!!existing,moved:false,cmoved:false};
+ setMode('photo');$('crop').classList.add('on');drawCrop()};
  im.onerror=()=>toast('讀不到這張照片',1);im.src=src}
+function setMode(m){CMODE=m;$('cmP').classList.toggle('on',m==='photo');$('cmC').classList.toggle('on',m==='circle');const z=$('czoom');
+ if(m==='photo'){$('czl').textContent='照片縮放';z.min=40;z.max=500;z.value=CR?Math.round(CR.s/CR.cover*100):100}
+ else{$('czl').textContent='圓框大小';z.min=20;z.max=100;z.value=CR?Math.round(CR.c.d):100}
+ if(CR)drawCrop()}
+$('cmP').onclick=()=>setMode('photo');$('cmC').onclick=()=>setMode('circle');
+function circ(){const c=CR.c,r=c.d/100*CF.w/2;return {x:c.cx/100*CF.w,y:c.cy/100*CF.h,r}}
+function clampCirc(){const c=CR.c;c.d=Math.min(100,Math.max(20,c.d));const r=c.d/100*CF.w/2;
+ c.cx=Math.min(100-r/CF.w*100,Math.max(r/CF.w*100,c.cx));c.cy=Math.min(100-r/CF.h*100,Math.max(r/CF.h*100,c.cy))}
+function sizeCirc(nd){CR.c.d=nd;clampCirc();CR.cmoved=true;$('czoom').value=Math.round(CR.c.d);drawCrop()}
 function closeCrop(){$('crop').classList.remove('on');CR=null;ptrs.clear()}
 const SM={};
 function small(px){const im=CR.im;if(SM.im!==im){for(const k in SM)delete SM[k];SM.im=im}
@@ -664,29 +677,36 @@ function paint(x,W,H,dy=0){
  if(gL)fade(0,0,f,0);if(gR)fade(pw,0,pw-f,0);if(gT)fade(0,0,0,f);if(gB)fade(0,ph,0,ph-f);
  x.drawImage(o,CR.x*k,(CR.y-dy)*k)}
 function drawCrop(){if(!CR)return;
- const a=setupCv($('cst'),CF.w,CF.h);paint(a,CF.w,CF.h);
- a.strokeStyle='rgba(255,255,255,.35)';a.setLineDash([4,6]);a.beginPath();a.arc(CF.w/2,CF.w/2,CF.w/2,0,6.283);a.stroke();
+ const a=setupCv($('cst'),CF.w,CF.h);paint(a,CF.w,CF.h);const C=circ();
+ if(CMODE==='circle'){a.save();a.fillStyle='rgba(0,0,0,.5)';a.beginPath();a.rect(0,0,CF.w,CF.h);a.arc(C.x,C.y,C.r,0,6.283,true);a.fill('evenodd');a.restore();
+  a.strokeStyle='#e6cb8e';a.lineWidth=2;a.setLineDash([]);}
+ else{a.strokeStyle='rgba(255,255,255,.45)';a.lineWidth=1;a.setLineDash([4,6]);}
+ a.beginPath();a.arc(C.x,C.y,C.r,0,6.283);a.stroke();
  paint(setupCv($('cp1'),112,140),112,140);
- paint(setupCv($('cp2'),72,72),72,72,0)}
+ const t=document.createElement('canvas');t.width=CF.w*2;t.height=CF.h*2;paint(t.getContext('2d'),CF.w*2,CF.h*2);
+ const b=setupCv($('cp2'),72,72);b.drawImage(t,(C.x-C.r)*2,(C.y-C.r)*2,C.r*4,C.r*4,0,0,72,72)}
 function clampCrop(){const w=CR.im.width*CR.s,h=CR.im.height*CR.s,lim=(v,a,b)=>Math.min(Math.max(v,Math.min(a,b)),Math.max(a,b));
  CR.x=lim(CR.x,0,CF.w-w);CR.y=lim(CR.y,0,CF.h-h)}
-function zoomTo(ns,cx=CF.w/2,cy=CF.h/2){const min=CR.cover*.4,max=CR.cover*5;ns=Math.min(max,Math.max(min,ns));
+function zoomTo(ns,cx=CF.w/2,cy=CF.h/2){const min=CR.cover*.4,max=CR.cover*5;ns=Math.min(max,Math.max(min,ns));CR.moved=true;
  CR.x=cx-(cx-CR.x)*ns/CR.s;CR.y=cy-(cy-CR.y)*ns/CR.s;CR.s=ns;clampCrop();$('czoom').value=Math.round(ns/CR.cover*100);drawCrop()}
 const cst=$('cst');
 const local=e=>{const r=cst.getBoundingClientRect();return [(e.clientX-r.left)*CF.w/r.width,(e.clientY-r.top)*CF.h/r.height]};
 cst.addEventListener('pointerdown',e=>{if(!CR)return;cst.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,local(e))});
 cst.addEventListener('pointermove',e=>{if(!CR||!ptrs.has(e.pointerId))return;const p=local(e),o=ptrs.get(e.pointerId);
- if(ptrs.size===1){CR.x+=p[0]-o[0];CR.y+=p[1]-o[1];clampCrop();drawCrop()}
+ if(ptrs.size===1){if(CMODE==='circle'){CR.c.cx+=(p[0]-o[0])/CF.w*100;CR.c.cy+=(p[1]-o[1])/CF.h*100;clampCirc();CR.cmoved=true}else{CR.x+=p[0]-o[0];CR.y+=p[1]-o[1];clampCrop();CR.moved=true}drawCrop()}
  else if(ptrs.size===2){const q=[...ptrs.entries()].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(p[0]-q[0],p[1]-q[1]);
-  if(d0>0)zoomTo(CR.s*d1/d0,(p[0]+q[0])/2,(p[1]+q[1])/2)}
+  if(d0>0){if(CMODE==='circle')sizeCirc(CR.c.d*d1/d0);else zoomTo(CR.s*d1/d0,(p[0]+q[0])/2,(p[1]+q[1])/2)}}
  ptrs.set(e.pointerId,p)});
 ['pointerup','pointercancel'].forEach(t=>cst.addEventListener(t,e=>ptrs.delete(e.pointerId)));
-cst.addEventListener('wheel',e=>{if(!CR)return;e.preventDefault();const p=local(e);zoomTo(CR.s*(e.deltaY<0?1.08:1/1.08),p[0],p[1])},{passive:false});
-$('czoom').oninput=e=>{if(CR)zoomTo(CR.cover*e.target.value/100)};
+cst.addEventListener('wheel',e=>{if(!CR)return;e.preventDefault();const p=local(e),f=e.deltaY<0?1.08:1/1.08;if(CMODE==='circle')sizeCirc(CR.c.d*f);else zoomTo(CR.s*f,p[0],p[1])},{passive:false});
+$('czoom').oninput=e=>{if(!CR)return;if(CMODE==='circle')sizeCirc(+e.target.value);else zoomTo(CR.cover*e.target.value/100)};
 $('ccancel').onclick=closeCrop;
 $('cre').onclick=()=>{closeCrop();$('phf')&&$('phf').click()};
-$('cok').onclick=()=>{if(!CR)return;const c=document.createElement('canvas');c.width=480;c.height=600;const x=c.getContext('2d');paint(x,480,600);
- NEWPHOTO=c.toDataURL('image/jpeg',.88);closeCrop();if($('php'))$('php').outerHTML=`<img id="php" src="${NEWPHOTO}" alt="">`;toast('照片已調整，記得按儲存')};
+$('cok').onclick=()=>{if(!CR)return;
+ if(!CR.existing||CR.moved){const c=document.createElement('canvas');c.width=480;c.height=600;paint(c.getContext('2d'),480,600);
+  NEWPHOTO=c.toDataURL('image/jpeg',.88);if($('php'))$('php').outerHTML=`<img id="php" src="${NEWPHOTO}" alt="">`}
+ const c=CR.c;$('f_avatar').value=[c.cx,c.cy,c.d].map(n=>(+n).toFixed(1)).join(',');
+ closeCrop();toast('已調整，記得按儲存')};
 
 /* ---------- 啟動 ---------- */
 $('gf').addEventListener('submit',e=>{e.preventDefault();const c=$('gc').value.trim();if(c&&!$('gb').disabled)enter(c)});
